@@ -1,0 +1,106 @@
+# Label-free Retail Shelf Detection and Fine-grained Product Retrieval
+
+COMS W4995 final project.
+
+The project has two objectives:
+
+1. **Label-free shelf detection.** Grounding DINO is a zero-shot teacher. It produces pseudo-labels, which are distilled into a single-class YOLOv8n detector. The teacher and the student are compared on a small human-corrected test set, for accuracy and for speed.
+2. **Fine-grained product retrieval.** Frozen CLIP and DINOv2 features are compared for finding a given product (SKU) on a shelf photo. The best detector is then combined with the best feature model for an end-to-end evaluation.
+
+Photos are our own phone pictures of retail shelves (grocery stores and other retail stores), about 570 images. The images are **not** in this repository; they are shared separately with the team.
+
+## Status
+
+| Work package | What | Status |
+|---|---|---|
+| WP0 | Shared code (`src/common/`), tests | done |
+| WP1 | Image preparation, audit, train/val/test split | done |
+| WP2 | Grounding DINO inference (3×3 tiles + full image) | done |
+| WP3 | Human-corrected boxes for val (8 images) and test (28 images) | done |
+| WP4 | Threshold selection on val + teacher evaluation (E1) | done |
+| WP5 | YOLOv8n distillation (E2) | in progress |
+| WP6 | Speed benchmark | to do |
+| WP7 | Product crops + SKU labeling | to do |
+| WP8 | Frozen-feature retrieval: CLIP ViT-B/32, DINOv2-S, DINOv2-B (E5) | to do |
+| WP9 | End-to-end detection + retrieval (E8) | to do |
+| WP11 | Summary tables and figures | to do |
+
+Out of scope (cut for time): YOLOv8s, a second pseudo-label threshold, self-training, tiled YOLO training, the sliding-window retrieval baseline (E4), and DINOv2 fine-tuning (E6).
+
+`TRAINING_PLAN.md` is the full specification. Its first section, "当前状态与范围", is the current scope and overrides the rest. The plan and the run guides are written in Chinese.
+
+## Results so far (E1, Grounding DINO teacher)
+
+The threshold was chosen on val only and then locked: `box_thr = 0.25`, `max_area_frac = 0.30` (see `configs/gdino.yaml`).
+
+Test set: 28 images, 969 boxes. Matching uses IoU 0.5. mAP is computed on all boxes with score ≥ 0.10.
+
+| Setting | Threshold | Precision | Recall | F1 | mAP@0.5 | mAP@0.5:0.95 | s / image |
+|---|---|---|---|---|---|---|---|
+| 3×3 tiles + full image | 0.25 | 0.721 | 0.470 | 0.569 | 0.558 | 0.462 | 6.9 |
+| Full image only | 0.15 | 0.741 | 0.640 | 0.687 | 0.603 | 0.482 | 0.8 |
+
+Two findings from E1:
+- **Val and test disagree on the threshold.** The best threshold on test would be 0.15 (F1 0.682), not 0.25. The val set is small: 8 images from 3 shelf segments, mostly bottles and cartons, which Grounding DINO scores high. Test has 14 segments with lower-scoring products (noodle bags, seafood trays, toys). The threshold was not re-tuned on test.
+- **Tiling does not pay off.** Full-image inference alone is more accurate and about 9× faster.
+
+The full report is in `results/e1/E1_report.md`.
+
+## Repository layout
+
+```
+configs/gdino.yaml        Grounding DINO settings; pseudo_thr is locked
+src/common/               shared I/O, box utilities, B2 post-processing filter, device detection
+src/prepare_images.py     WP1: orientation fix, 1600 px copies, EXIF metadata
+src/audit.py              WP1: contact sheets for manual review
+src/sessions.py           WP1: group photos into shelf segments and stores
+src/make_splits.py        WP1: train/val/test split (contiguous time blocks per store)
+src/gdino_infer.py        WP2: Grounding DINO inference
+src/export_for_annotation.py, merge_coco.py, check_gt.py    WP3: CVAT packs, merge, checks
+src/eval_det.py           WP4: P/R/F1 and COCO mAP for any detector
+src/run_e1.py             WP4: threshold sweep on val, lock, E1 report on test
+tests/                    pytest unit tests
+results/                  E1 report and tables, annotation checks
+```
+
+All files exchanged between work packages follow the formats in `TRAINING_PLAN.md` §11. In particular:
+- predictions are in `data/preds/<detector>/<stem>.json`, in original-image pixels, xyxy;
+- ground truth is in `data/annotations/{val,test}_gt.json`, COCO format with a single class `product`.
+
+## Quick start
+
+```bash
+# install PyTorch for your platform first (https://pytorch.org)
+pip install -r requirements.txt
+python -m src.common.device        # writes configs/hw.yaml
+python -m pytest -q tests          # 12 passed
+```
+
+Put the images in `data/raw/`, then:
+
+```bash
+python -m src.prepare_images       # data/images, data/images_1600, data/meta_raw.csv
+python -m src.gdino_infer --resume # data/preds/gdino_raw/
+python -m src.audit                # review sheets -> write data/exclude.txt
+python -m src.make_splits          # data/meta.csv
+python -m src.run_e1               # needs data/annotations/{val,test}_gt.json
+```
+
+To evaluate any detector against the test ground truth:
+
+```bash
+python -m src.eval_det --gt data/annotations/test_gt.json --pred-dir data/preds/gdino_raw --thr 0.25
+python -m src.eval_det --gt data/annotations/test_gt.json --pred-dir data/preds/yolov8n --no-filter
+```
+
+Step-by-step instructions are in `README_RUN.md` (Chinese).
+
+## Documents
+
+| File | Content |
+|---|---|
+| `TRAINING_PLAN.md` | Full plan, file formats, and work packages; the first section is the current scope |
+| `TRAINING_STRATEGY.md` | Changes to the plan after the pilot run, and where each step runs |
+| `PROGRESS.md` | Log of what was done, with key numbers |
+| `README_RUN.md` | Local run guide |
+| `ANNOTATION_GUIDE.md`, `WP3_标注说明.md` | Box annotation rules and CVAT steps |

@@ -1,0 +1,3 @@
+box_thr,max_area_frac,setting,precision,recall,f1,ap50,map,boxes_per_img,tp,n_pred,n_gt,val_f1,map_at_min_thr,ap50_at_min_thr,sec_per_img
+0.25,0.3,tiled,0.7211,0.4696,0.5687,0.3865,0.3239,22.5,455,631,969,0.7955,0.4615,0.5579,6.87
+0.15,0.3,full,0.7407,0.6398,0.6866,0.5342,0.4362,29.9,620,837,969,0.7956,0.4824,0.6029,0.76

@@ -1,0 +1,14 @@
+# Grounding DINO settings. pseudo_thr is chosen on val_gt in WP4 (B4) and then LOCKED.
+model: IDEA-Research/grounding-dino-tiny
+prompt: "product . package . bottle . box . bag . jar . can ."
+raw_thr: 0.08          # saved by gdino_infer (low, so thresholds can be swept without re-running)
+text_thr: 0.2          # only affects phrase labels, not which boxes are kept
+tile: 3x3
+overlap: 0.2
+full_image: true
+nms_iou: 0.5
+max_area_frac: 0.3    # pilot used 0.15; close-up shots show large false boxes (glass doors) -> sweep {0.15, 0.30} on val
+contain_thr: 0.85      # box-in-box suppression
+sweep_box_thr: [0.10, 0.125, 0.15, 0.175, 0.20, 0.25, 0.30]
+annotation_prelabel_thr: 0.15   # WP3 pre-labels: recall-heavy, deleting a box is faster than drawing one
+pseudo_thr: 0.25          # LOCKED by src/run_e1.py (best F1 on val_gt)

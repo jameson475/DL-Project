@@ -1,0 +1,17 @@
+# torch / torchvision: install for your platform first (https://pytorch.org); scripts never reinstall it
+transformers>=4.40
+open_clip_torch
+ultralytics>=8.1
+pillow
+pillow-heif
+numpy
+pandas
+tqdm
+pyyaml
+pycocotools
+faiss-cpu
+umap-learn
+scikit-learn
+matplotlib
+opencv-python-headless
+pytest

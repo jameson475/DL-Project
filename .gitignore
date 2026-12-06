@@ -1,0 +1,11 @@
+data/
+runs/
+logs/
+__pycache__/
+*.pyc
+.pytest_cache/
+annotation_pack/
+annotation_exports/
+results/**/viz/
+*.zip
+.DS_Store

@@ -1,0 +1,5 @@
+part,annotator,minutes,n_images,notes
+val,Jie,30,8,
+test_A,Jie,30,10,
+test_B,Yuhan,30,9,estimate
+test_C,Zhicheng,30,9,estimate
