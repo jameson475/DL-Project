@@ -1,0 +1,11 @@
+# Install torch and torchvision for your platform first. Colab already provides them.
+ultralytics>=8.3.200,<9
+transformers>=4.45,<5
+huggingface-hub
+numpy>=1.26,<3
+pillow>=10
+PyYAML>=6
+pycocotools>=2.0.7
+matplotlib>=3.8
+tqdm>=4.66
+pytest>=8

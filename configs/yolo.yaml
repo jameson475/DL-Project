@@ -1,0 +1,9 @@
+lock_key: d58f1d8b0e77cb79ee451d151581f84b1eab3876356e28d7e7bb160dd4bc9e68
+conf: 0.52
+selected_on: val_gt only
+val_f1: 0.790633608815427
+imgsz: 1024
+iou: 0.7
+max_det: 500
+half: false
+weights_sha256: 7aca530312a35d33b1d24d41478213c8e882797b7a778b227845d7e93dd9e7f6

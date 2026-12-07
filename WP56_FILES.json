@@ -1,0 +1,18 @@
+{
+  "new_files": [
+    "GITHUB_UPLOAD.md",
+    "README_WP56.md",
+    "WP56_FILES.json",
+    "requirements_wp56.txt",
+    "src/benchmark_speed.py",
+    "src/build_yolo_dataset.py",
+    "src/package_wp56.py",
+    "src/prepare_wp56.py",
+    "src/run_e2.py",
+    "src/train_yolo.py",
+    "src/wp56_utils.py",
+    "tests/test_wp56.py"
+  ],
+  "upstream_common_files_modified": false,
+  "automatic_git_operations": false
+}

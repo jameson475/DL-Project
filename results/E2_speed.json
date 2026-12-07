@@ -1,0 +1,887 @@
+{
+  "exp": "E2_speed",
+  "config": {
+    "signature": "221bb4c628f99f7845d01dd5b35f82bc8585821039a2b8d2c5bcf38337849e8e",
+    "session_id": "c29d9b1055b24d7196deebda792413f8",
+    "seed": 42,
+    "weights_sha256": "7aca530312a35d33b1d24d41478213c8e882797b7a778b227845d7e93dd9e7f6",
+    "gt_sha256": "28d0a103420c1311435298c85e11d3480e4d3943bb3efc2a2bd4cbb9efdd75d4",
+    "test_stems": [
+      "img_00553",
+      "img_00122",
+      "img_00116",
+      "img_00560",
+      "img_00530",
+      "img_00528",
+      "img_00527",
+      "img_00123",
+      "img_00570",
+      "img_00121",
+      "img_00556",
+      "img_00565",
+      "img_00547",
+      "img_00120",
+      "img_00550",
+      "img_00540",
+      "img_00117",
+      "img_00571",
+      "img_00562",
+      "img_00128",
+      "img_00567",
+      "img_00545",
+      "img_00551",
+      "img_00563",
+      "img_00548",
+      "img_00127",
+      "img_00561",
+      "img_00539",
+      "img_00573",
+      "img_00541",
+      "img_00531",
+      "img_00566",
+      "img_00538",
+      "img_00558",
+      "img_00115",
+      "img_00537",
+      "img_00555",
+      "img_00535",
+      "img_00554",
+      "img_00125",
+      "img_00542",
+      "img_00119",
+      "img_00564",
+      "img_00534",
+      "img_00118",
+      "img_00557",
+      "img_00543",
+      "img_00559",
+      "img_00544",
+      "img_00549"
+    ],
+    "n_images": 50,
+    "warmup": 10,
+    "batch": 1,
+    "precision": "FP32",
+    "timing_scope": "JPEG decode, RGB conversion, resize/tile, preprocessing, model, CPU transfer, postprocessing and coordinate conversion; excludes model loading and downloads",
+    "note": "Each setting uses its project-specific resolution pipeline; GPU is synchronized before and after each sample."
+  },
+  "metrics": {
+    "gdino_full": {
+      "n_images": 50,
+      "warmup": 10,
+      "mean_ms": 1050.2335619600399,
+      "p90_ms": 1216.8895699000586,
+      "median_ms": 1004.2435849998128,
+      "fps": 0.9521691519110383,
+      "per_image": [
+        {
+          "stem": "img_00553",
+          "seconds": 0.9588923169999362,
+          "detections": 19
+        },
+        {
+          "stem": "img_00122",
+          "seconds": 0.9758954789999734,
+          "detections": 29
+        },
+        {
+          "stem": "img_00116",
+          "seconds": 0.9680801889999202,
+          "detections": 7
+        },
+        {
+          "stem": "img_00560",
+          "seconds": 0.9719739570000456,
+          "detections": 13
+        },
+        {
+          "stem": "img_00530",
+          "seconds": 0.9636823189998722,
+          "detections": 20
+        },
+        {
+          "stem": "img_00528",
+          "seconds": 0.9337479099999655,
+          "detections": 22
+        },
+        {
+          "stem": "img_00527",
+          "seconds": 0.9809788320003463,
+          "detections": 19
+        },
+        {
+          "stem": "img_00123",
+          "seconds": 1.186075179999989,
+          "detections": 62
+        },
+        {
+          "stem": "img_00570",
+          "seconds": 1.2085579860004145,
+          "detections": 6
+        },
+        {
+          "stem": "img_00121",
+          "seconds": 1.2218632750000324,
+          "detections": 21
+        },
+        {
+          "stem": "img_00556",
+          "seconds": 1.027266886000234,
+          "detections": 19
+        },
+        {
+          "stem": "img_00565",
+          "seconds": 0.9754692169999544,
+          "detections": 25
+        },
+        {
+          "stem": "img_00547",
+          "seconds": 1.0019643480000013,
+          "detections": 45
+        },
+        {
+          "stem": "img_00120",
+          "seconds": 0.9806368639997345,
+          "detections": 16
+        },
+        {
+          "stem": "img_00550",
+          "seconds": 0.9735387069999888,
+          "detections": 42
+        },
+        {
+          "stem": "img_00540",
+          "seconds": 0.9868515590001152,
+          "detections": 84
+        },
+        {
+          "stem": "img_00117",
+          "seconds": 0.9619356289999814,
+          "detections": 40
+        },
+        {
+          "stem": "img_00571",
+          "seconds": 0.9580372580003313,
+          "detections": 19
+        },
+        {
+          "stem": "img_00562",
+          "seconds": 0.9892029780003213,
+          "detections": 55
+        },
+        {
+          "stem": "img_00128",
+          "seconds": 0.9819680730001892,
+          "detections": 20
+        },
+        {
+          "stem": "img_00567",
+          "seconds": 1.1024100859999635,
+          "detections": 32
+        },
+        {
+          "stem": "img_00545",
+          "seconds": 1.199478431999978,
+          "detections": 56
+        },
+        {
+          "stem": "img_00551",
+          "seconds": 1.2072017010000309,
+          "detections": 20
+        },
+        {
+          "stem": "img_00563",
+          "seconds": 1.1958658050002668,
+          "detections": 48
+        },
+        {
+          "stem": "img_00548",
+          "seconds": 0.9950661930001843,
+          "detections": 41
+        },
+        {
+          "stem": "img_00127",
+          "seconds": 0.9796667390000948,
+          "detections": 11
+        },
+        {
+          "stem": "img_00561",
+          "seconds": 1.0081777830000647,
+          "detections": 45
+        },
+        {
+          "stem": "img_00539",
+          "seconds": 0.9856154369999786,
+          "detections": 21
+        },
+        {
+          "stem": "img_00573",
+          "seconds": 0.9898673010002312,
+          "detections": 36
+        },
+        {
+          "stem": "img_00541",
+          "seconds": 1.0088747260001583,
+          "detections": 80
+        },
+        {
+          "stem": "img_00531",
+          "seconds": 0.9714212200001384,
+          "detections": 17
+        },
+        {
+          "stem": "img_00566",
+          "seconds": 0.9786795619997974,
+          "detections": 19
+        },
+        {
+          "stem": "img_00538",
+          "seconds": 1.0353202510000301,
+          "detections": 58
+        },
+        {
+          "stem": "img_00558",
+          "seconds": 1.004861629000061,
+          "detections": 12
+        },
+        {
+          "stem": "img_00115",
+          "seconds": 1.2155220889999327,
+          "detections": 14
+        },
+        {
+          "stem": "img_00537",
+          "seconds": 1.2505295480000314,
+          "detections": 88
+        },
+        {
+          "stem": "img_00555",
+          "seconds": 1.2163369360000615,
+          "detections": 21
+        },
+        {
+          "stem": "img_00535",
+          "seconds": 1.0264193500001966,
+          "detections": 52
+        },
+        {
+          "stem": "img_00554",
+          "seconds": 0.9959117170001264,
+          "detections": 10
+        },
+        {
+          "stem": "img_00125",
+          "seconds": 1.0010048170001937,
+          "detections": 38
+        },
+        {
+          "stem": "img_00542",
+          "seconds": 1.0172702400000162,
+          "detections": 73
+        },
+        {
+          "stem": "img_00119",
+          "seconds": 1.0124089360001562,
+          "detections": 33
+        },
+        {
+          "stem": "img_00564",
+          "seconds": 1.0157356639997488,
+          "detections": 43
+        },
+        {
+          "stem": "img_00534",
+          "seconds": 1.008636640000077,
+          "detections": 44
+        },
+        {
+          "stem": "img_00118",
+          "seconds": 1.0452706099999887,
+          "detections": 55
+        },
+        {
+          "stem": "img_00557",
+          "seconds": 1.0036255409995647,
+          "detections": 14
+        },
+        {
+          "stem": "img_00543",
+          "seconds": 1.0311969620001946,
+          "detections": 45
+        },
+        {
+          "stem": "img_00559",
+          "seconds": 1.2664809519997107,
+          "detections": 13
+        },
+        {
+          "stem": "img_00544",
+          "seconds": 1.3003640419997282,
+          "detections": 46
+        },
+        {
+          "stem": "img_00549",
+          "seconds": 1.2358382259999416,
+          "detections": 18
+        }
+      ],
+      "parameters": 172249090,
+      "weight_file_bytes": 689359096,
+      "conf": 0.15,
+      "precision": "FP32",
+      "batch": 1,
+      "tile_forward_batch": 1,
+      "input": "original image; processor resizing; 3x3 tiles + full for tiled setting"
+    },
+    "gdino_tiled": {
+      "n_images": 50,
+      "warmup": 10,
+      "mean_ms": 6298.52992946001,
+      "p90_ms": 6497.830267399922,
+      "median_ms": 6308.398812999712,
+      "fps": 0.15876720618929135,
+      "per_image": [
+        {
+          "stem": "img_00553",
+          "seconds": 6.387302212000122,
+          "detections": 14
+        },
+        {
+          "stem": "img_00122",
+          "seconds": 6.254300675000195,
+          "detections": 21
+        },
+        {
+          "stem": "img_00116",
+          "seconds": 6.5396189199996115,
+          "detections": 11
+        },
+        {
+          "stem": "img_00560",
+          "seconds": 6.52140238200036,
+          "detections": 12
+        },
+        {
+          "stem": "img_00530",
+          "seconds": 6.258476767000047,
+          "detections": 12
+        },
+        {
+          "stem": "img_00528",
+          "seconds": 6.367189766000138,
+          "detections": 10
+        },
+        {
+          "stem": "img_00527",
+          "seconds": 6.0881261629997425,
+          "detections": 12
+        },
+        {
+          "stem": "img_00123",
+          "seconds": 6.520199672000217,
+          "detections": 56
+        },
+        {
+          "stem": "img_00570",
+          "seconds": 6.012755569000092,
+          "detections": 9
+        },
+        {
+          "stem": "img_00121",
+          "seconds": 6.345246290999967,
+          "detections": 23
+        },
+        {
+          "stem": "img_00556",
+          "seconds": 6.111965598000097,
+          "detections": 21
+        },
+        {
+          "stem": "img_00565",
+          "seconds": 6.364580704000218,
+          "detections": 36
+        },
+        {
+          "stem": "img_00547",
+          "seconds": 6.3072964659995705,
+          "detections": 32
+        },
+        {
+          "stem": "img_00120",
+          "seconds": 6.296573707999869,
+          "detections": 15
+        },
+        {
+          "stem": "img_00550",
+          "seconds": 6.445693061999918,
+          "detections": 39
+        },
+        {
+          "stem": "img_00540",
+          "seconds": 6.250199221000003,
+          "detections": 34
+        },
+        {
+          "stem": "img_00117",
+          "seconds": 6.572626214000138,
+          "detections": 36
+        },
+        {
+          "stem": "img_00571",
+          "seconds": 6.0481530319998456,
+          "detections": 8
+        },
+        {
+          "stem": "img_00562",
+          "seconds": 6.449194372999955,
+          "detections": 22
+        },
+        {
+          "stem": "img_00128",
+          "seconds": 6.08792305299994,
+          "detections": 14
+        },
+        {
+          "stem": "img_00567",
+          "seconds": 6.381510925999919,
+          "detections": 25
+        },
+        {
+          "stem": "img_00545",
+          "seconds": 6.130436188000203,
+          "detections": 42
+        },
+        {
+          "stem": "img_00551",
+          "seconds": 6.272589722000248,
+          "detections": 19
+        },
+        {
+          "stem": "img_00563",
+          "seconds": 6.300965383999937,
+          "detections": 11
+        },
+        {
+          "stem": "img_00548",
+          "seconds": 6.180032855000263,
+          "detections": 20
+        },
+        {
+          "stem": "img_00127",
+          "seconds": 6.490520142999685,
+          "detections": 10
+        },
+        {
+          "stem": "img_00561",
+          "seconds": 6.153104376000101,
+          "detections": 18
+        },
+        {
+          "stem": "img_00539",
+          "seconds": 6.390821195999706,
+          "detections": 19
+        },
+        {
+          "stem": "img_00573",
+          "seconds": 6.152151927999967,
+          "detections": 32
+        },
+        {
+          "stem": "img_00541",
+          "seconds": 6.453523700000005,
+          "detections": 47
+        },
+        {
+          "stem": "img_00531",
+          "seconds": 6.14657057300019,
+          "detections": 9
+        },
+        {
+          "stem": "img_00566",
+          "seconds": 6.349739021999994,
+          "detections": 17
+        },
+        {
+          "stem": "img_00538",
+          "seconds": 6.324103912000282,
+          "detections": 48
+        },
+        {
+          "stem": "img_00558",
+          "seconds": 6.225055690999852,
+          "detections": 11
+        },
+        {
+          "stem": "img_00115",
+          "seconds": 6.423009052999987,
+          "detections": 13
+        },
+        {
+          "stem": "img_00537",
+          "seconds": 6.175446547999854,
+          "detections": 81
+        },
+        {
+          "stem": "img_00555",
+          "seconds": 6.5246397599999,
+          "detections": 18
+        },
+        {
+          "stem": "img_00535",
+          "seconds": 6.132443260999935,
+          "detections": 46
+        },
+        {
+          "stem": "img_00554",
+          "seconds": 6.342555823000112,
+          "detections": 7
+        },
+        {
+          "stem": "img_00125",
+          "seconds": 6.1326184330000615,
+          "detections": 28
+        },
+        {
+          "stem": "img_00542",
+          "seconds": 6.49534477799989,
+          "detections": 55
+        },
+        {
+          "stem": "img_00119",
+          "seconds": 6.203991253000368,
+          "detections": 28
+        },
+        {
+          "stem": "img_00564",
+          "seconds": 6.309501159999854,
+          "detections": 16
+        },
+        {
+          "stem": "img_00534",
+          "seconds": 6.368241636000221,
+          "detections": 29
+        },
+        {
+          "stem": "img_00118",
+          "seconds": 6.209900242000003,
+          "detections": 36
+        },
+        {
+          "stem": "img_00557",
+          "seconds": 6.453599189000215,
+          "detections": 9
+        },
+        {
+          "stem": "img_00543",
+          "seconds": 6.118318818999796,
+          "detections": 18
+        },
+        {
+          "stem": "img_00559",
+          "seconds": 6.359923962999801,
+          "detections": 11
+        },
+        {
+          "stem": "img_00544",
+          "seconds": 6.064920024000003,
+          "detections": 29
+        },
+        {
+          "stem": "img_00549",
+          "seconds": 6.432093067000096,
+          "detections": 16
+        }
+      ],
+      "parameters": 172249090,
+      "weight_file_bytes": 689359096,
+      "conf": 0.25,
+      "precision": "FP32",
+      "batch": 1,
+      "tile_forward_batch": 1,
+      "input": "original image; processor resizing; 3x3 tiles + full for tiled setting"
+    },
+    "yolov8n": {
+      "n_images": 50,
+      "warmup": 10,
+      "mean_ms": 606.4319929200246,
+      "p90_ms": 845.3737407999142,
+      "median_ms": 547.5451580002755,
+      "fps": 1.6489895184865002,
+      "per_image": [
+        {
+          "stem": "img_00553",
+          "seconds": 0.5399927009998464,
+          "detections": 11
+        },
+        {
+          "stem": "img_00122",
+          "seconds": 0.5421638009997878,
+          "detections": 21
+        },
+        {
+          "stem": "img_00116",
+          "seconds": 0.5541835849999188,
+          "detections": 13
+        },
+        {
+          "stem": "img_00560",
+          "seconds": 0.5298654729999726,
+          "detections": 7
+        },
+        {
+          "stem": "img_00530",
+          "seconds": 0.5386345650003932,
+          "detections": 4
+        },
+        {
+          "stem": "img_00528",
+          "seconds": 0.536617238999952,
+          "detections": 8
+        },
+        {
+          "stem": "img_00527",
+          "seconds": 0.7541023170001608,
+          "detections": 11
+        },
+        {
+          "stem": "img_00123",
+          "seconds": 0.9117426800003159,
+          "detections": 52
+        },
+        {
+          "stem": "img_00570",
+          "seconds": 0.8859765729998799,
+          "detections": 4
+        },
+        {
+          "stem": "img_00121",
+          "seconds": 0.8429039419997935,
+          "detections": 13
+        },
+        {
+          "stem": "img_00556",
+          "seconds": 0.8591167970002971,
+          "detections": 13
+        },
+        {
+          "stem": "img_00565",
+          "seconds": 0.5461285340002178,
+          "detections": 11
+        },
+        {
+          "stem": "img_00547",
+          "seconds": 0.5488931410000077,
+          "detections": 17
+        },
+        {
+          "stem": "img_00120",
+          "seconds": 0.5600120280000738,
+          "detections": 12
+        },
+        {
+          "stem": "img_00550",
+          "seconds": 0.535763728999882,
+          "detections": 13
+        },
+        {
+          "stem": "img_00540",
+          "seconds": 0.5477738560002763,
+          "detections": 20
+        },
+        {
+          "stem": "img_00117",
+          "seconds": 0.5613001840001743,
+          "detections": 76
+        },
+        {
+          "stem": "img_00571",
+          "seconds": 0.536221845,
+          "detections": 4
+        },
+        {
+          "stem": "img_00562",
+          "seconds": 0.5406584209999892,
+          "detections": 3
+        },
+        {
+          "stem": "img_00128",
+          "seconds": 0.5586362460003329,
+          "detections": 14
+        },
+        {
+          "stem": "img_00567",
+          "seconds": 0.5434198439997999,
+          "detections": 25
+        },
+        {
+          "stem": "img_00545",
+          "seconds": 0.5468129830001089,
+          "detections": 48
+        },
+        {
+          "stem": "img_00551",
+          "seconds": 0.5515195019997918,
+          "detections": 14
+        },
+        {
+          "stem": "img_00563",
+          "seconds": 0.533058636000078,
+          "detections": 15
+        },
+        {
+          "stem": "img_00548",
+          "seconds": 0.5557035169999835,
+          "detections": 8
+        },
+        {
+          "stem": "img_00127",
+          "seconds": 0.5412374120001004,
+          "detections": 9
+        },
+        {
+          "stem": "img_00561",
+          "seconds": 0.5612993290001214,
+          "detections": 4
+        },
+        {
+          "stem": "img_00539",
+          "seconds": 0.548190466000051,
+          "detections": 16
+        },
+        {
+          "stem": "img_00573",
+          "seconds": 0.5457320190002974,
+          "detections": 18
+        },
+        {
+          "stem": "img_00541",
+          "seconds": 0.8451917709999179,
+          "detections": 37
+        },
+        {
+          "stem": "img_00531",
+          "seconds": 0.8375758390002375,
+          "detections": 0
+        },
+        {
+          "stem": "img_00566",
+          "seconds": 0.8667200650002087,
+          "detections": 7
+        },
+        {
+          "stem": "img_00538",
+          "seconds": 0.8470114689998809,
+          "detections": 26
+        },
+        {
+          "stem": "img_00558",
+          "seconds": 0.8242937630002416,
+          "detections": 7
+        },
+        {
+          "stem": "img_00115",
+          "seconds": 0.5430134389998784,
+          "detections": 3
+        },
+        {
+          "stem": "img_00537",
+          "seconds": 0.5496810649997315,
+          "detections": 64
+        },
+        {
+          "stem": "img_00555",
+          "seconds": 0.5395339669998975,
+          "detections": 16
+        },
+        {
+          "stem": "img_00535",
+          "seconds": 0.5473164600002747,
+          "detections": 36
+        },
+        {
+          "stem": "img_00554",
+          "seconds": 0.5403015880001476,
+          "detections": 8
+        },
+        {
+          "stem": "img_00125",
+          "seconds": 0.5624021830003585,
+          "detections": 28
+        },
+        {
+          "stem": "img_00542",
+          "seconds": 0.5418845709996276,
+          "detections": 39
+        },
+        {
+          "stem": "img_00119",
+          "seconds": 0.5675469049997446,
+          "detections": 26
+        },
+        {
+          "stem": "img_00564",
+          "seconds": 0.5425506259998656,
+          "detections": 3
+        },
+        {
+          "stem": "img_00534",
+          "seconds": 0.5437393580000389,
+          "detections": 10
+        },
+        {
+          "stem": "img_00118",
+          "seconds": 0.5561547439997412,
+          "detections": 35
+        },
+        {
+          "stem": "img_00557",
+          "seconds": 0.5440678100003424,
+          "detections": 7
+        },
+        {
+          "stem": "img_00543",
+          "seconds": 0.5538363769996977,
+          "detections": 12
+        },
+        {
+          "stem": "img_00559",
+          "seconds": 0.5327409370001988,
+          "detections": 6
+        },
+        {
+          "stem": "img_00544",
+          "seconds": 0.5470728450000024,
+          "detections": 28
+        },
+        {
+          "stem": "img_00549",
+          "seconds": 0.5313024989995938,
+          "detections": 16
+        }
+      ],
+      "parameters": 3138003,
+      "weight_file_bytes": 6558634,
+      "conf": 0.52,
+      "precision": "FP32",
+      "batch": 1,
+      "input": "original image -> long side 1600 -> YOLO imgsz 1024"
+    }
+  },
+  "device": {
+    "device": "cuda:0",
+    "hardware": "Tesla T4",
+    "gpu_uuid": "e4817632-907c-8a3f-1d21-447536df17e3",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "ultralytics": "8.4.229",
+      "transformers": "4.57.6",
+      "numpy": "2.4.6",
+      "pycocotools": "2.0.11"
+    },
+    "cuda_runtime": "13.0"
+  },
+  "timestamp": "2026-12-07T04:14:41Z"
+}
