@@ -1,0 +1,85 @@
+{
+  "exp": "E5",
+  "config": {
+    "models": [
+      "clip_b32",
+      "dinov2_s",
+      "dinov2_b"
+    ],
+    "target_split": "test",
+    "seed": 42,
+    "gallery": "all GT crops from one target photo",
+    "query_photo_differs_from_target": true
+  },
+  "metrics": {
+    "clip_b32": {
+      "Hit@1": 0.7142857142857143,
+      "Hit@5": 0.9714285714285714,
+      "mAP": 0.7775519890203658,
+      "n_pairs": 35,
+      "n_queries": 35,
+      "top1_errors": 10,
+      "same_brand_errors": 2,
+      "brand_known_errors": 3,
+      "brand_unknown_errors": 7,
+      "same_brand_fraction_of_errors": null,
+      "same_brand_fraction_of_known_brand_errors": 0.6666666666666666
+    },
+    "dinov2_s": {
+      "Hit@1": 0.8857142857142857,
+      "Hit@5": 0.9714285714285714,
+      "mAP": 0.8749964955679241,
+      "n_pairs": 35,
+      "n_queries": 35,
+      "top1_errors": 4,
+      "same_brand_errors": 0,
+      "brand_known_errors": 0,
+      "brand_unknown_errors": 4,
+      "same_brand_fraction_of_errors": null,
+      "same_brand_fraction_of_known_brand_errors": null
+    },
+    "dinov2_b": {
+      "Hit@1": 0.7714285714285715,
+      "Hit@5": 0.9714285714285714,
+      "mAP": 0.8384747633319062,
+      "n_pairs": 35,
+      "n_queries": 35,
+      "top1_errors": 8,
+      "same_brand_errors": 0,
+      "brand_known_errors": 0,
+      "brand_unknown_errors": 8,
+      "same_brand_fraction_of_errors": null,
+      "same_brand_fraction_of_known_brand_errors": null
+    }
+  },
+  "device": {
+    "clip_b32": "cpu",
+    "dinov2_s": "cpu",
+    "dinov2_b": "cpu"
+  },
+  "feature_metadata": {
+    "clip_b32": {
+      "model": "clip_b32",
+      "crop_fingerprint": "64e1756015d6b6ddacd5f13aa6bfa28a9d269686c563bb5ab80eb146115a97bc",
+      "padding": "square_rgb127",
+      "seed": 42,
+      "architecture": "ViT-B-32-quickgelu",
+      "device": "cpu"
+    },
+    "dinov2_s": {
+      "model": "dinov2_s",
+      "crop_fingerprint": "64e1756015d6b6ddacd5f13aa6bfa28a9d269686c563bb5ab80eb146115a97bc",
+      "padding": "square_rgb127",
+      "seed": 42,
+      "device": "cpu"
+    },
+    "dinov2_b": {
+      "model": "dinov2_b",
+      "crop_fingerprint": "64e1756015d6b6ddacd5f13aa6bfa28a9d269686c563bb5ab80eb146115a97bc",
+      "padding": "square_rgb127",
+      "seed": 42,
+      "device": "cpu"
+    }
+  },
+  "timestamp": "2026-12-07T15:23:27.215490+00:00"
+}
