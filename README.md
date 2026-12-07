@@ -20,7 +20,7 @@ Photos are our own phone pictures of retail shelves (grocery stores and other re
 | WP4 | Threshold selection on val + teacher evaluation (E1) | done |
 | WP5 | YOLOv8n distillation (E2) | in progress |
 | WP6 | Speed benchmark | to do |
-| WP7 | Product crops + SKU labeling | code done; SKU labeling to do |
+| WP7 | Product crops + SKU labeling | done: 20 SKUs, 87 crops, 35 query-target pairs (30 min of labeling) |
 | WP8 | Frozen-feature retrieval: CLIP ViT-B/32, DINOv2-S, DINOv2-B (E5) | to do |
 | WP9 | End-to-end detection + retrieval (E8) | to do |
 | WP11 | Summary tables and figures | to do |
@@ -61,7 +61,8 @@ src/eval_det.py           WP4: P/R/F1 and COCO mAP for any detector
 src/run_e1.py             WP4: threshold sweep on val, lock, E1 report on test
 src/make_crops.py         WP7: product crops (GT boxes of test images + pseudo-label boxes of other photos)
 src/propose_sku_clusters.py   WP7: DINOv2-S candidates for SKU folders (anchored on GT crops)
-src/build_sku_index.py    WP7: SKU folders -> data/sku_labels.csv + checks
+src/sku_tool.py           WP7: click-to-select SKU labeling page
+src/build_sku_index.py    WP7: SKU folders / sku_tool export -> data/sku_labels.csv + checks
 tests/                    pytest unit tests
 results/                  E1 report and tables, annotation checks
 ```

@@ -78,3 +78,20 @@ Inputs: Drive `COMS4995/WP0-2/` (RUN_LOG.md, meta.csv, sessions.md, exclude.txt,
   test GT image + query from another photo), duplicate check, list of possibly missed instances in target images.
 - `SKU_LABELING_GUIDE.md`. Tests: 16 passed. Not yet run on the full data (needs images_1600 of all photos).
 - Note for E5: DINOv2-S CLS does not separate look-alike snack bags well; expect brand/flavour confusions.
+
+## 2026-12-07 — WP7 SKU labels done (Jie + Claude)
+- Click tool `src/sku_tool.py` (data/sku_candidates/sku_tool.html) + `build_sku_index --json`; tests 18 passed.
+- Jie labeled 20 SKUs in the click tool, **30 min**. Checks (Claude): crop ids identical to the local crops
+  (pixel-identical GT crops), 0 errors, 20/20 usable.
+- Rule 3 (every instance in the target image): the first export had 60 crops. Claude reviewed the
+  "possibly missed" list at full size and proposed 27 more GT crops of the same products in the target images (12 SKUs);
+  Jie checked them on a contact sheet and accepted all. Rejected: different flavour/product (e.g. sua gt_13 is squid
+  floss, not pork floss; kadina cream-corn vs original kept apart). Left out as unsure: 99ranch nut gt_25,
+  99ranch orange gt_2, mana gt_21.
+- Final: **20 SKUs, 87 crops, 35 (query, target) pairs**. Drive `COMS4995/WP7/` (v2 = `v2_rule3_fixed/`):
+  sku_labels.csv, sku_stats.md, sku.zip, sku_selection_v2.json, crops.zip.
+- Caveats for the report: (1) every SKU has exactly 2 photos: queries come from the neighbouring photo of the same
+  shelf (candidates are same-store), so E5 measures re-finding a product from another view of the same shelf, not
+  cross-store retrieval; (2) popmart__popmart = plain Pop Mart boxes whose series cannot be told apart in the crops
+  (kept as one SKU); (3) doritos query img_00556__pseudo__21 shows no flavour text; (4) brand column: black / green /
+  yellow are colour placeholders, not brands.
