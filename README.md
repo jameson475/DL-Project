@@ -76,7 +76,7 @@ All files exchanged between work packages follow the formats in `TRAINING_PLAN.m
 # install PyTorch for your platform first (https://pytorch.org)
 pip install -r requirements.txt
 python -m src.common.device        # writes configs/hw.yaml
-python -m pytest -q tests          # 16 passed
+python -m pytest -q tests          # 18 passed
 ```
 
 Put the images in `data/raw/`, then:

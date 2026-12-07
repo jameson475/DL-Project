@@ -9,7 +9,7 @@
 pip install -r requirements.txt
 # 3) 检查设备，生成 configs/hw.yaml
 python -m src.common.device
-python -m pytest -q tests          # 应该显示 16 passed
+python -m pytest -q tests          # 应该显示 18 passed
 ```
 第一次运行 Grounding DINO 会自动从 HuggingFace 下载约 700 MB 权重。
 
@@ -98,9 +98,9 @@ python -m src.eval_det --gt data/annotations/test_gt.json --pred-dir data/preds/
 需要 `data/images_1600/`、`data/meta.csv`、`data/preds/gdino_raw/`、`data/annotations/test_gt.json`。
 ```bash
 python -m src.make_crops              # data/crops/{gt,pseudo}/ + data/crops/index.csv
-python -m src.propose_sku_clusters    # data/sku_candidates/index.html、gt_by_image.html
-# 人工：按 SKU_LABELING_GUIDE.md 建 data/sku/<品牌>__<商品>/ 文件夹
-python -m src.build_sku_index         # data/sku_labels.csv + results/sku_stats.md（可以反复跑）
+python -m src.propose_sku_clusters    # data/sku_candidates/index.html、gt_by_image.html、sku_tool.html（点选标注）
+# 人工：打开 sku_tool.html 点选 SKU，导出 sku_selection.json（SKU_LABELING_GUIDE.md 第三节）
+python -m src.build_sku_index --json ~/Downloads/sku_selection.json   # data/sku/ + sku_labels.csv + results/sku_stats.md
 ```
 - crop 从 `images_1600` 裁（`--src images` 改用原图），长边最大 384 px；`index.csv` 里的框是原图像素。
 - GT crop 来自 28 张 test 标注图；伪标签 crop 来自其他 train/val/test 照片，阈值是锁定的 pseudo_thr（0.25）。

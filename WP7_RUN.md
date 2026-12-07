@@ -66,7 +66,7 @@ unzip ~/Downloads/annotations_gt.zip -d data
 ### 2.3 环境检查
 用之前跑 GDINO 的 Python 环境（已装 torch、transformers、scipy、pillow、tqdm、pyyaml）：
 ```bash
-python -m pytest -q tests          # 应为 16 passed
+python -m pytest -q tests          # 应为 18 passed
 python -m src.common.device        # 打印 mps 或 cpu
 ```
 
@@ -92,7 +92,7 @@ python -m src.propose_sku_clusters
 
 **预期输出**：
 ```
-[sku] ~9000–10000 crops (~950 GT); 150 candidates -> data/sku_candidates/index.html
+[sku] ~9000–10000 crops (~950 GT); 150 candidates -> data/sku_candidates/index.html, click tool -> data/sku_candidates/sku_tool.html
 ```
 **检查**：
 - `data/sku_candidates/c001/ … c150/` 存在，每个里面有 `gt__*.jpg`（目标）和 `nbXX_0.xx__*.jpg`（邻居，数字是相似度）。
@@ -106,28 +106,36 @@ python -m src.propose_sku_clusters
 - `--max-candidates 150`；
 - `--any-store`：也在别的店里找邻居。
 
-**跑完这一步后停下来**，告诉 Jie：候选已生成，请按 `SKU_LABELING_GUIDE.md` 开始整理 SKU 文件夹。
+**跑完这一步后停下来**，告诉 Jie：候选已生成，请打开 `data/sku_candidates/sku_tool.html`，按 `SKU_LABELING_GUIDE.md` 第三节点选 SKU。
 
-## 5. 第三步：人工整理 SKU（Jie / 组员，约 2–3 小时）
-完全按 `SKU_LABELING_GUIDE.md` 来，要点：
-- 文件夹 `data/sku/<品牌>__<商品>/`：全小写，不要空格，两个下划线。
-- 从 `data/sku_candidates/c0xx/` 或 `data/crops/gt/` **复制**（不是移动）crop 进去，文件名不用改。
-- 同一个商品、同一个口味和规格才算同一个 SKU。
-- target 图里这个商品的**每一个**都要放进来。
-- 目标 30 个左右可用 SKU，最少 20 个。
+## 5. 第三步：人工整理 SKU（Jie / 组员，20 个 SKU 约 30 分钟以内）
+完全按 `SKU_LABELING_GUIDE.md` 第三节来。用点选网页：
 
-你可以协助的事：按 Jie 给的 crop 编号建文件夹、复制文件、合并重复的文件夹、解释检查报告。
-
-## 6. 第四步：检查（每做完几个 SKU 跑一次）
 ```bash
-python -m src.build_sku_index
+open data/sku_candidates/sku_tool.html        # Windows: start data\sku_candidates\sku_tool.html
 ```
+（如果 `sku_tool.html` 不存在：`python -m src.sku_tool`，几秒钟，用已缓存的特征。）
+
+要点：
+- 点图片选中同一款商品，写 SKU 名字（`品牌__商品`，全小写，两个下划线），点"保存为 SKU"。
+- 同一个商品、同一个口味和规格才算同一个 SKU。
+- target 图里这个商品的**每一个**都要选上（卡片里 ③ 那一行）。
+- 目标 30 个左右可用 SKU，最少 20 个。
+- 做完点"导出 sku_selection.json"（存到 Downloads）。
+
+**哪些图片是同一个 SKU 必须由人判断，你（agent）不能替人选、不能自动生成 sku_selection.json。** 你可以做的：打开网页、解释报告、合并几个人导出的 json（用网页的"导入"）、跑第 6 步。
+
+## 6. 第四步：检查（每导出一次跑一次）
+```bash
+python -m src.build_sku_index --json ~/Downloads/sku_selection.json
+```
+- 先把 json 里的 SKU 写成 `data/sku/<sku>/` 文件夹（图片复制进去；在网页里被移到别的 SKU 的图会从旧文件夹删掉），再检查。
 - 输出 `data/sku_labels.csv`（`crop_id,sku,brand`）和 `results/sku_stats.md`。
-- 有 ERROR 时退出码为 1：要么 crop 编号不存在，要么同一个 crop 出现在两个 SKU 里。把 ERROR 原文告诉 Jie。
+- 有 ERROR 时退出码为 1：SKU 名字不合法、crop 编号不存在、或同一个 crop 出现在两个 SKU 里。把 ERROR 原文告诉 Jie。
 - 把报告里的三项转述给 Jie：
   1. usable SKUs 的数量；
   2. Not usable 列表和原因（缺 target 还是缺 query）；
-  3. Possibly missed instances：target 图里可能漏放的同款，请人确认。
+  3. Possibly missed instances：target 图里可能漏选的同款，请人回网页确认，是同款就加进去再导出。
 
 完成标准：
 - 没有 ERROR；
@@ -136,6 +144,7 @@ python -m src.build_sku_index
 
 ## 7. 交回
 请 Jie 上传到 Google Drive `COMS4995/WP7/`（没有就新建这个文件夹）：
+- `sku_selection.json`：网页导出的点选结果
 - `sku.zip`：整个 `data/sku/`
 - `sku_labels.csv`
 - `results/sku_stats.md`
@@ -152,4 +161,6 @@ python -m src.build_sku_index
 | `images missing` 警告 | `images_1600` 不全：确认照片都在 `data/raw/`，再跑 `python -m src.prepare_images`（只补缺的） |
 | DINOv2 下载失败 | 检查网络，或者请 Jie 手动下载；不要换成别的模型 |
 | MPS 报错 | 设置 `PYTORCH_ENABLE_MPS_FALLBACK=1` 后重跑；还不行就用 CPU（慢一些，大约 10–20 分钟） |
+| 网页里图片不显示 | 网页要留在 `data/sku_candidates/` 里打开（它用相对路径读 `data/crops/`） |
+| 换了浏览器 / 进度没了 | 进度存在浏览器里；在旧浏览器导出 json，新浏览器里点“导入” |
 | `build_sku_index`：`no crop_id in file name` | 文件被改名了，文件名里要保留 `img_xxxxx__gt__N` 或 `img_xxxxx__pseudo__N` |

@@ -5,9 +5,12 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.build_sku_index import check, read_folders  # noqa: E402
+import json  # noqa: E402
+
+from src.build_sku_index import check, materialize_json, read_folders  # noqa: E402
 from src.make_crops import crop_boxes  # noqa: E402
 from src.propose_sku_clusters import candidates, pad_square  # noqa: E402
+from src.sku_tool import build_data, write_tool  # noqa: E402
 
 
 def test_crop_boxes_scales_and_skips_small():
@@ -57,3 +60,39 @@ def test_sku_folders_and_usability(tmp_path):
     assert st["acme__cola"]["usable"] and st["acme__cola"]["brand"] == "acme" and st["acme__cola"]["pairs"] == 1
     assert not st["lonely"]["usable"]
     assert len(errs) == 1 and "two SKUs" in errs[0]           # img_00001__gt__0 is in acme__cola and dup
+
+
+def test_sku_tool_page(tmp_path):
+    rows, F = _rows()
+    for r in rows:
+        r["file"] = f"crops/{r['source']}/{r['crop_id']}.jpg"
+    rows.append({"crop_id": "img_00001__gt__2", "stem": "img_00001", "source": "gt", "file": "crops/gt/img_00001__gt__2.jpg"})
+    F = np.vstack([F, [0, 0.6, 0.8]]).astype(np.float32)
+    c = candidates(rows, F, group_dist=0.15, k=5, min_sim=0.5)
+    d = build_data(rows, c, "k")
+    top = d["cands"][0]
+    assert top["targets"] == ["img_00001"] and top["others"] == ["img_00001__gt__2"]   # rule-3 helper row
+    assert d["crops"]["img_00002__pseudo__0"]["f"] == "../crops/pseudo/img_00002__pseudo__0.jpg"
+    html = write_tool(tmp_path, rows, c).read_text()
+    assert "__DATA__" not in html and '"img_00001__gt__2"' in html
+
+
+def test_materialize_json(tmp_path):
+    rows = _rows()[0]
+    for r in rows:
+        r["file"] = f"crops/{r['crop_id']}.jpg"
+        (tmp_path / "crops").mkdir(exist_ok=True)
+        Image.new("RGB", (8, 8)).save(tmp_path / r["file"])
+    index = {r["crop_id"]: r for r in rows}
+    (tmp_path / "sku" / "old").mkdir(parents=True)
+    Image.new("RGB", (8, 8)).save(tmp_path / "sku" / "old" / "img_00002__pseudo__0.jpg")
+    js = tmp_path / "sel.json"
+    js.write_text(json.dumps({"skus": {"acme__cola": ["img_00001__gt__0", "img_00002__pseudo__0"],
+                                       "Bad Name": ["img_00004__gt__0"], "x": ["img_09999__gt__0"]}}))
+    errs = materialize_json(js, tmp_path / "sku", index, tmp_path)
+    assert len(errs) == 2                                      # bad name + unknown crop
+    skus, _ = read_folders(tmp_path / "sku")
+    assert skus["acme__cola"] == ["img_00001__gt__0", "img_00002__pseudo__0"]
+    assert "old" not in skus                                   # crop moved out of the old folder
+    labels, stats, e2 = check(skus, index)
+    assert not e2 and stats[0]["usable"]

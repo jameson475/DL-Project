@@ -174,8 +174,10 @@ def main():
     (out / "gt_by_image.html").write_text(PAGE.format(
         t="GT crops by test image", body=body,
         note="Every GT box of every test GT image. Use it to add instances of a SKU that the candidate missed."))
+    from src.sku_tool import write_tool
+    tool = write_tool(out, rows, cands)
     print(f"[sku] {len(rows)} crops ({sum(r['source'] == 'gt' for r in rows)} GT); {len(cands)} candidates "
-          f"-> {out}/index.html")
+          f"-> {out}/index.html, click tool -> {tool}")
 
 
 if __name__ == "__main__":

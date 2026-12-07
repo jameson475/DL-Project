@@ -1,8 +1,10 @@
 """WP7 / D2: turn the hand-made SKU folders into data/sku_labels.csv and check them.
 
-python -m src.build_sku_index [--miss-sim 0.8]
+python -m src.build_sku_index [--json ~/Downloads/sku_selection.json] [--miss-sim 0.8]
 
-Input: data/sku/<sku>/*.jpg (copied from data/sku_candidates/ or data/crops/). A file name only has to contain
+Input: --json = the file exported by data/sku_candidates/sku_tool.html (src/sku_tool.py); its SKUs are written as
+data/sku/<sku>/ folders (crop images copied in, existing files kept) and then read like hand-made folders.
+Hand-made folders: data/sku/<sku>/*.jpg (copied from data/sku_candidates/ or data/crops/). A file name only has to contain
 the crop_id (img_00123__gt__4 / img_00123__pseudo__7); prefixes such as "nb03_0.81__" are fine.
 Folder name = SKU name; "<brand>__<product>" (two underscores) also fills the brand column.
 
@@ -38,6 +40,34 @@ def read_folders(sku_dir):
         if ids:
             skus[d.name] = sorted(set(ids))
     return skus, bad
+
+
+SKU_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_\-]*$")
+
+
+def materialize_json(js_path, sku_dir, index, data_root):
+    """Write the SKUs of a sku_tool export as folders. -> list of errors."""
+    import json, shutil
+    errs = []
+    skus = json.loads(Path(js_path).read_text()).get("skus", {})
+    for sku, ids in skus.items():
+        if not SKU_NAME_RE.match(sku):
+            errs.append(f"bad SKU name in {js_path}: {sku!r}")
+            continue
+        d = Path(sku_dir) / sku
+        d.mkdir(parents=True, exist_ok=True)
+        for c in ids:
+            for other in Path(sku_dir).glob(f"*/{c.lower()}.jpg"):   # moved to this SKU in the tool
+                if other.parent.name != sku:
+                    other.unlink()
+            c = c.lower()
+            if c not in index:
+                errs.append(f"{sku}: {c} is not in data/crops/index.csv")
+                continue
+            dst = d / f"{c}.jpg"
+            if not dst.exists():
+                shutil.copy2(Path(data_root) / index[c]["file"], dst)
+    return errs
 
 
 def check(skus, index):
@@ -93,17 +123,19 @@ def missed(stats, labels, index, rows, feats_dir, thr, per_image=8):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-root", default="data")
+    ap.add_argument("--json", help="sku_selection.json exported by sku_tool.html")
     ap.add_argument("--miss-sim", type=float, default=0.8)
     ap.add_argument("--report", default="results/sku_stats.md")
     a = ap.parse_args()
     root = Path(a.data_root)
     rows = read_csv(root / "crops" / "index.csv")
     index = {r["crop_id"]: r for r in rows}
+    json_errs = materialize_json(a.json, root / "sku", index, root) if a.json else []
     if not (root / "sku").is_dir():
         raise SystemExit(f"no {root / 'sku'}/ folder yet (see SKU_LABELING_GUIDE.md)")
     skus, bad = read_folders(root / "sku")
     labels, stats, errs = check(skus, index)
-    errs += [f"no crop_id in file name: {f}" for f in bad]
+    errs += json_errs + [f"no crop_id in file name: {f}" for f in bad]
     write_csv(root / "sku_labels.csv", labels, ["crop_id", "sku", "brand"])
     miss = missed(stats, labels, index, rows, root / "sku_candidates" / "_feats", a.miss_sim)
 
