@@ -12,14 +12,14 @@
 ### 进度
 | WP | 状态 | 关键结果 / 和原计划不同的地方 |
 |---|---|---|
-| WP0 公共代码 | ✅ 完成 | `src/common/{io,boxes,device,postprocess}.py`；`python -m pytest -q tests` 应为 12 passed |
+| WP0 公共代码 | ✅ 完成 | `src/common/{io,boxes,device,postprocess}.py`；`python -m pytest -q tests` 应为 16 passed |
 | WP1 数据准备 | ✅ 完成 | 576 张。split 用 `make_splits --mode block`（每家店按时间切成连续块）：train 299 / val 64 / test 61；store04 作为 OOD（`split=ood`），不进 train/val/test；剔除图在 `data/exclude.txt` |
 | WP2 GDINO 伪标签 | ✅ 完成 | prompt `product . package . bottle . box . bag . jar . can .`；**3×3 切块** + 整图；原始输出阈值 0.08。每个框带 `source`（tile/full），所以**没有单独的 `gdino_full/` 目录**，不切块的结果用 `filter_boxes(..., cfg={"use_sources": ["full"]}, sources=...)` 得到。B2 多了一步组框抑制（`boxes.group_suppress_mask`） |
 | WP3 人工标注 | ✅ 完成 | 预标注阈值 0.15（不是 0.25）；在 1600 px 副本上标，`merge_coco.py` 换算回原图。val 8 张 / 375 框，test 28 张 / 969 框。用时按每包 30 分钟估算（`results/annotation_time.txt`） |
 | WP4 E1 | ✅ 完成 | **pseudo_thr = 0.25、max_area_frac = 0.30，已锁定**（`configs/gdino.yaml`，不要再改）。test @0.25：P 0.721 / R 0.470 / F1 0.569；只用整图：F1 0.687，0.8 s/张（切块 6.9 s/张）。结果在 `results/e1/`（`E1_report.md`、`test_ablation.csv` 等），不是 `results/E1.json` |
 | WP5 YOLO 蒸馏 | ⏳ 待做 | 只训 **YOLOv8n**，伪标签用锁定的 **0.25** |
 | WP6 速度基准 | ⏳ 待做 | 只测 GDINO 整图、GDINO 切块、YOLOv8n |
-| WP7 crop + SKU 标注 | ⏳ 待做 | 人工量最大的一步 |
+| WP7 crop + SKU 标注 | 🔧 代码完成，待人工 SKU 标注 | `make_crops` / `propose_sku_clusters` / `build_sku_index` + `SKU_LABELING_GUIDE.md`。crop 从 `images_1600` 裁；候选以 GT crop 为锚、只在同一家店的其他照片里找（不是全局聚类，见 §12 WP7）。目标 30 个左右可用 SKU，最少 20 个。人工量最大的一步 |
 | WP8 E5 | ⏳ 待做 | 只做 E5（三个冻结特征），不做 E4 |
 | WP9 E8 | ⏳ 待做 | |
 | WP10 E6 | ❌ 不做 | |
@@ -436,7 +436,8 @@ WP0 公共代码 ─┬─> WP1 数据准备 ──> WP2 GDINO 伪标签 ──>
 - **给 agent 的指令**：
   > 阅读 TRAINING_PLAN.md 的 §4 C3。实现 WP6：在同一台机器上，batch=1，warmup 10 次，对 test 的 50 张图测平均延迟和 p90 延迟（包含预处理和后处理），对象包括 GDINO 整图、GDINO 切块、YOLOv8n；同时报告参数量和权重文件大小。把结果和 E1/E2 的 mAP 合起来画速度-精度图（x 轴为对数坐标）。
 
-### WP7 crop 生成 + SKU 标注（代码约 1–2 小时 + 人工约 3–4 小时）
+### WP7 crop 生成 + SKU 标注（代码约 1–2 小时 + 人工约 3–4 小时） 🔧 代码已完成（12/7）
+> 12/7 实现和下面原文的不同：(1) crop 从 `images_1600` 裁，长边最大 384 px，`index.csv` 的框仍是原图像素；(2) 候选不做全局聚类：试跑发现同一商品在不同照片间的 DINOv2 相似度（0.6–0.8）和不同商品但包装风格相似的相似度差不多，全局聚类只会把同一张照片里的同款聚在一起。改为以 GT crop 分组为锚、在同一家店的其他照片里取最像的 40 个 crop，交给人挑；(3) `build_sku_index` 额外列出 target 图里可能漏标的同款 GT crop。用法见 `SKU_LABELING_GUIDE.md`。
 - **依赖**：WP3（GT crop 需要 test_gt）+ WP2（query 候选用的伪标签 crop）。**可以提前**：在伪标签 crop 上先把聚类和候选文件夹导出的流程跑通。
 - **交付**：`data/crops/`、`data/crops/index.csv`、`data/sku_candidates/`、`SKU_LABELING_GUIDE.md`、（人工完成后）`data/sku/`、`data/sku_labels.csv`、`results/sku_stats.md`
 - **🛑 人工**：从候选簇中挑出 40–60 个 SKU 并修正（规则见 §5 D2）

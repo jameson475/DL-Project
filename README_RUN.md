@@ -9,7 +9,7 @@
 pip install -r requirements.txt
 # 3) 检查设备，生成 configs/hw.yaml
 python -m src.common.device
-python -m pytest -q tests          # 应该显示 12 passed
+python -m pytest -q tests          # 应该显示 16 passed
 ```
 第一次运行 Grounding DINO 会自动从 HuggingFace 下载约 700 MB 权重。
 
@@ -93,3 +93,15 @@ python -m src.eval_det --gt data/annotations/test_gt.json --pred-dir data/preds/
   `test_per_image.csv`、`pr_curve.png/.csv`、`viz/`（最好/最差各 3 张，绿 TP、红 FP、黄 FN）。
 - `pseudo_thr` 锁定后再跑会拒绝改动；只有 val_gt 变了才用 `--force`。WP5 的 YOLO 伪标签读这个值。
 - YOLO 等已经过滤好的检测器：`python -m src.eval_det --gt ... --pred-dir data/preds/yolov8n --no-filter`。
+
+## 9. WP7：crop + SKU 候选（约 10 分钟）+ 人工 SKU 标注
+需要 `data/images_1600/`、`data/meta.csv`、`data/preds/gdino_raw/`、`data/annotations/test_gt.json`。
+```bash
+python -m src.make_crops              # data/crops/{gt,pseudo}/ + data/crops/index.csv
+python -m src.propose_sku_clusters    # data/sku_candidates/index.html、gt_by_image.html
+# 人工：按 SKU_LABELING_GUIDE.md 建 data/sku/<品牌>__<商品>/ 文件夹
+python -m src.build_sku_index         # data/sku_labels.csv + results/sku_stats.md（可以反复跑）
+```
+- crop 从 `images_1600` 裁（`--src images` 改用原图），长边最大 384 px；`index.csv` 里的框是原图像素。
+- GT crop 来自 28 张 test 标注图；伪标签 crop 来自其他 train/val/test 照片，阈值是锁定的 pseudo_thr（0.25）。
+- 候选不是全局聚类：以 GT crop 分组为锚，在**同一家店**的其他照片里找最像的 crop（`--any-store` 取消同店限制）。

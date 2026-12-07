@@ -63,3 +63,18 @@ Inputs: Drive `COMS4995/WP0-2/` (RUN_LOG.md, meta.csv, sessions.md, exclude.txt,
 - Tiled (3x3 + full) vs full image only, each with its own val threshold: test F1 0.569 vs 0.687, mAP@0.5 (all boxes
   >= 0.10) 0.558 vs 0.603, 6.9 vs 0.8 s/img. Tiling does not pay off on this GT; it adds fragments and group boxes.
 - Tried: counting low-score boxes as children for group suppression (`group_support_thr`) -> worse on val and test, reverted.
+
+## 2026-12-07 — WP7 code (Claude, cloud session)
+- `src/make_crops.py` (D1): GT crops from test_gt (28 imgs), pseudo crops at the locked pseudo_thr 0.25 from all other
+  train/val/test photos; 5% margin, short side < 32 px (in the 1600 px copy) skipped, long side capped at 384 px.
+  Crops are cut from images_1600 (boxes in index.csv stay in original pixels).
+- `src/propose_sku_clusters.py` (D2): DINOv2-S CLS features (pad to square, 224 px) cached in
+  data/sku_candidates/_feats/. Global agglomerative clustering (the plan) was tried first on the 36 local images and
+  kept 0 clusters at distance 0.25: cross-photo similarity of the same product (~0.6–0.8) overlaps with different
+  products of a similar package style (top cross-photo pairs at 0.80–0.88 were all different products).
+  Replaced by GT-anchored candidates: GT crops grouped at cosine distance 0.15, then the 40 nearest crops from other
+  photos of the same store. index.html + gt_by_image.html for browsing.
+- `src/build_sku_index.py`: data/sku/<brand>__<product>/ folders -> data/sku_labels.csv; usability check (target in a
+  test GT image + query from another photo), duplicate check, list of possibly missed instances in target images.
+- `SKU_LABELING_GUIDE.md`. Tests: 16 passed. Not yet run on the full data (needs images_1600 of all photos).
+- Note for E5: DINOv2-S CLS does not separate look-alike snack bags well; expect brand/flavour confusions.

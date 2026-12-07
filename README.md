@@ -20,7 +20,7 @@ Photos are our own phone pictures of retail shelves (grocery stores and other re
 | WP4 | Threshold selection on val + teacher evaluation (E1) | done |
 | WP5 | YOLOv8n distillation (E2) | in progress |
 | WP6 | Speed benchmark | to do |
-| WP7 | Product crops + SKU labeling | to do |
+| WP7 | Product crops + SKU labeling | code done; SKU labeling to do |
 | WP8 | Frozen-feature retrieval: CLIP ViT-B/32, DINOv2-S, DINOv2-B (E5) | to do |
 | WP9 | End-to-end detection + retrieval (E8) | to do |
 | WP11 | Summary tables and figures | to do |
@@ -59,6 +59,9 @@ src/gdino_infer.py        WP2: Grounding DINO inference
 src/export_for_annotation.py, merge_coco.py, check_gt.py    WP3: CVAT packs, merge, checks
 src/eval_det.py           WP4: P/R/F1 and COCO mAP for any detector
 src/run_e1.py             WP4: threshold sweep on val, lock, E1 report on test
+src/make_crops.py         WP7: product crops (GT boxes of test images + pseudo-label boxes of other photos)
+src/propose_sku_clusters.py   WP7: DINOv2-S candidates for SKU folders (anchored on GT crops)
+src/build_sku_index.py    WP7: SKU folders -> data/sku_labels.csv + checks
 tests/                    pytest unit tests
 results/                  E1 report and tables, annotation checks
 ```
@@ -73,7 +76,7 @@ All files exchanged between work packages follow the formats in `TRAINING_PLAN.m
 # install PyTorch for your platform first (https://pytorch.org)
 pip install -r requirements.txt
 python -m src.common.device        # writes configs/hw.yaml
-python -m pytest -q tests          # 12 passed
+python -m pytest -q tests          # 16 passed
 ```
 
 Put the images in `data/raw/`, then:
@@ -104,3 +107,4 @@ Step-by-step instructions are in `README_RUN.md` (Chinese).
 | `PROGRESS.md` | Log of what was done, with key numbers |
 | `README_RUN.md` | Local run guide |
 | `ANNOTATION_GUIDE.md`, `WP3_标注说明.md` | Box annotation rules and CVAT steps |
+| `SKU_LABELING_GUIDE.md` | How to build the SKU folders (WP7) |
