@@ -95,3 +95,10 @@ Inputs: Drive `COMS4995/WP0-2/` (RUN_LOG.md, meta.csv, sessions.md, exclude.txt,
   cross-store retrieval; (2) popmart__popmart = plain Pop Mart boxes whose series cannot be told apart in the crops
   (kept as one SKU); (3) doritos query img_00556__pseudo__21 shows no flavour text; (4) brand column: black / green /
   yellow are colour placeholders, not brands.
+
+  ## 2026-12-07 — WP8 / E5 completed (Victoria Nian)
+- Added frozen feature extraction and retrieval evaluation for CLIP ViT-B/32, DINOv2-S/14, and DINOv2-B/14. Used the WP7 v2 SKU labels and evaluated all three models on the same 35 query–target pairs across 7 shelf photos.
+- Ran all three encoders on CPU and extracted features for 337 crops. Corrected the CLIP QuickGELU configuration to match the OpenAI checkpoint and reran the evaluation.
+- Final E5 results (Hit@1 / Hit@5 / mAP): CLIP 71.4% / 97.1% / 77.8%; DINOv2-S 88.6% / 97.1% / 87.5%; DINOv2-B 77.1% / 97.1% / 83.8%. DINOv2-S ranked the correct product first in 31 of 35 pairs.
+- Saved the final metrics in `results/E5.json`. See [E5 report](results/e5/E5_report.md) for the evaluation protocol and reproduction commands.
+- WP9 status: the Grounding DINO run reached 60.0% Hit@1 and 77.1% Hit@5. The YOLO comparison is pending WP5's per-image test predictions. The E8 comparison is exploratory because DINOv2-S was selected after reviewing the E5 test results.
