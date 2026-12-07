@@ -11,6 +11,7 @@ from PIL import Image, ImageOps
 from src.common.io import read_csv
 
 MODELS = ('clip_b32', 'dinov2_s', 'dinov2_b')
+CLIP_ARCH = 'ViT-B-32-quickgelu'
 
 
 def crop_path(row, data_root):
@@ -51,7 +52,7 @@ class FrozenEncoder:
         if name == 'clip_b32':
             import open_clip
             self.net, _, self.preprocess = open_clip.create_model_and_transforms(
-                'ViT-B-32', pretrained='openai')
+                CLIP_ARCH, pretrained='openai')
         elif name in ('dinov2_s', 'dinov2_b'):
             from transformers import AutoImageProcessor, AutoModel
             model_id = 'facebook/dinov2-' + ('small' if name == 'dinov2_s' else 'base')
@@ -93,6 +94,8 @@ def extract(args):
     dest = root/'features'/args.model
     manifest = {'model': args.model, 'crop_fingerprint': fingerprint,
                 'padding': 'square_rgb127', 'seed': 42}
+    if args.model == 'clip_b32':
+        manifest['architecture'] = CLIP_ARCH
     if not args.force and (dest/'manifest.json').exists():
         previous = json.loads((dest/'manifest.json').read_text())
         if all(previous.get(k) == v for k, v in manifest.items()):
