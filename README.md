@@ -104,9 +104,7 @@ Step-by-step instructions are in `README_RUN.md` (Chinese).
 | File | Content |
 |---|---|
 | `TRAINING_PLAN.md` | Full plan, file formats, and work packages; the first section is the current scope |
-| `TRAINING_STRATEGY.md` | Changes to the plan after the pilot run, and where each step runs |
 | `PROGRESS.md` | Log of what was done, with key numbers |
 | `README_RUN.md` | Local run guide |
-| `ANNOTATION_GUIDE.md`, `WP3_标注说明.md` | Box annotation rules and CVAT steps |
+| `ANNOTATION_GUIDE.md` | Box annotation rules (WP3) |
 | `SKU_LABELING_GUIDE.md` | How to build the SKU folders (WP7) |
-| `WP7_RUN.md` | Step-by-step WP7 run instructions for a local coding agent |

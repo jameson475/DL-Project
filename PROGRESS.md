@@ -4,7 +4,7 @@
 - WP0: `src/common/{boxes,io,device,postprocess}.py`, `tests/test_common.py` (6 passed). `python -m src.common.device` writes `configs/hw.yaml`.
 - WP1: `src/prepare_images.py` (A1), `src/audit.py` (A2), `src/sessions.py` + `src/make_splits.py` (A3).
 - WP2: `src/gdino_infer.py` (B1). Tested on 33 pilot images (CPU): A1→A3 run end to end; GDINO 3x3+full = 50–85 s/img on 4-core CPU; batch=3 vs batch=1 identical (387 vs 388 raw boxes, 47 vs 47 after filtering).
-- Deviations from TRAINING_PLAN (from the pilot, see TRAINING_STRATEGY.md):
+- Deviations from TRAINING_PLAN (from the pilot; TRAINING_STRATEGY.md was removed on 12/7, see git history):
   - sessions: split unit = shelf segment (gap > 90 s); store = gap > 20 min or GPS > 100 m. GPS not used inside a store (54 m noise within 2 s).
   - B1: tile 3x3 (+full), prompt adds `package`, raw_thr 0.08, phrases use text_thr 0.2.
   - B2: + box-in-box suppression (`contained_mask`).
