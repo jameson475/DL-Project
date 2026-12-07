@@ -1,0 +1,146 @@
+# WP7 运行说明（给本地 coding agent）
+
+> 读者：在 Jie 的 Mac 上执行 WP7 的 coding agent。
+> 先读 `TRAINING_PLAN.md` 文首的「当前状态与范围」，再读本文件。本文件只覆盖 WP7。
+
+## 0. 背景（一段话）
+WP7 的目标是给 E5 / E8 检索实验准备 **SKU 标签**：
+1. 把商品框裁成小图（crop）；
+2. 用 DINOv2-S 生成"可能是同一商品"的候选；
+3. **由人**整理成 `data/sku/<品牌>__<商品>/` 文件夹；
+4. 脚本把文件夹转成 `data/sku_labels.csv` 并做检查。
+
+代码已经写好并测过（分支 `wp7`），只是还没在全量数据上跑过。**你的工作是把它跑起来、核对输出、协助人工标注前后的检查，不是重写代码。**
+
+## 1. 规则
+- **不要修改** `src/common/`、`configs/gdino.yaml`（`pseudo_thr: 0.25` 已锁定）和 WP0–WP4 的脚本。
+- 只有确定是 WP7 脚本的 bug 时，才修改 `src/make_crops.py`、`src/propose_sku_clusters.py`、`src/build_sku_index.py`。改完要跑 `python -m pytest -q tests`，并把改了什么、为什么告诉 Jie。
+- **不要替人判断 SKU**：哪些 crop 是同一个商品，只能由人决定。你可以帮忙建文件夹、复制 Jie 指定的文件、跑检查、解释报告，但不能自己挑 crop 组成 SKU。
+- 不要提交 `data/` 下的任何东西到 git（`.gitignore` 已经排除）。
+- 标为「不做」的内容（E4、E6、YOLOv8s 等）一律不做。
+
+## 2. 准备（只做一次）
+
+### 2.1 获取代码
+```bash
+cd ~
+git clone https://github.com/jameson475/DL-Project.git
+cd DL-Project
+git checkout wp7
+```
+repo 是 private。如果 clone 要求登录，停下来让 Jie 用 `jameson475` 账号登录 GitHub（浏览器或 `gh auth login`）。
+
+如果 `~/DL-Project` 已经存在，就 `cd ~/DL-Project && git fetch origin && git checkout wp7 && git pull`。
+
+### 2.2 接上数据
+数据不在 repo 里，在 Jie 原来的项目文件夹（之前跑 WP1/WP2 的地方）。**先问 Jie 这个文件夹的路径**，然后建软链接：
+```bash
+ln -s <原项目路径>/data data
+```
+检查下面这些文件都在（缺了就停下来告诉 Jie）：
+
+| 路径 | 内容 | 检查 |
+|---|---|---|
+| `data/meta.csv` | 576 行 + 表头 | `split` 列有 train/val/test/ood/excluded |
+| `data/images_1600/` | 长边 1600 的副本 | train+val+test 且 keep=1 的 424 张都要在 |
+| `data/preds/gdino_raw/` | GDINO 原始输出 | 每张图一个 json |
+| `data/annotations/test_gt.json` | test 人工标注（28 张，969 个框） | 见下一步 |
+
+### 2.3 放入人工标注
+`test_gt.json` 和 `val_gt.json` 在 Google Drive `COMS4995/WP4/annotations_gt.zip` 里，请 Jie 下载。解压后应得到：
+```
+data/annotations/val_gt.json
+data/annotations/test_gt.json
+```
+（zip 里自带 `annotations/` 这一层，所以在 `data/` 目录下解压。）
+
+### 2.4 环境检查
+用之前跑 GDINO 的 Python 环境（已装 torch、transformers、scipy、pillow、tqdm、pyyaml）：
+```bash
+python -m pytest -q tests          # 应为 16 passed
+python -m src.common.device        # 打印 mps 或 cpu
+```
+
+## 3. 第一步：裁 crop（约 1–3 分钟）
+```bash
+python -m src.make_crops
+```
+**预期输出**（数字是大约值）：
+```
+[crops] gt ~950 (from 28 test GT images), pseudo ~8000–9500 (thr 0.25); skipped ... -> data/crops/index.csv
+```
+**检查**：
+- 不应出现 `WARNING ... images missing`。如果出现，说明 `images_1600` 不全，把缺的图片名告诉 Jie。
+- `data/crops/gt/` 和 `data/crops/pseudo/` 里有 jpg，随便打开几张，应该是单个商品。
+- 文件名格式：`img_00542__gt__8.jpg`、`img_00106__pseudo__29.jpg`。
+
+## 4. 第二步：生成 SKU 候选（Mac 上约 3–10 分钟）
+```bash
+python -m src.propose_sku_clusters
+```
+- 第一次运行会从 HuggingFace 下载 `facebook/dinov2-small`（约 90 MB）。
+- 特征缓存在 `data/sku_candidates/_feats/`，重跑会直接复用。
+
+**预期输出**：
+```
+[sku] ~9000–10000 crops (~950 GT); 150 candidates -> data/sku_candidates/index.html
+```
+**检查**：
+- `data/sku_candidates/c001/ … c150/` 存在，每个里面有 `gt__*.jpg`（目标）和 `nbXX_0.xx__*.jpg`（邻居，数字是相似度）。
+- 用浏览器打开 `data/sku_candidates/index.html` 和 `gt_by_image.html`，图片都能显示。
+- 正常现象：DINOv2 会把包装风格相似的**不同**商品也排得很靠前（相似度 0.8+）。这不是 bug，人工挑选时会去掉。
+
+可调参数（只在 Jie 要求时改）：
+- `--k 40`：每个候选的邻居数；
+- `--min-sim 0.5`：邻居的最低相似度；
+- `--group-dist 0.15`：GT crop 分组的松紧；
+- `--max-candidates 150`；
+- `--any-store`：也在别的店里找邻居。
+
+**跑完这一步后停下来**，告诉 Jie：候选已生成，请按 `SKU_LABELING_GUIDE.md` 开始整理 SKU 文件夹。
+
+## 5. 第三步：人工整理 SKU（Jie / 组员，约 2–3 小时）
+完全按 `SKU_LABELING_GUIDE.md` 来，要点：
+- 文件夹 `data/sku/<品牌>__<商品>/`：全小写，不要空格，两个下划线。
+- 从 `data/sku_candidates/c0xx/` 或 `data/crops/gt/` **复制**（不是移动）crop 进去，文件名不用改。
+- 同一个商品、同一个口味和规格才算同一个 SKU。
+- target 图里这个商品的**每一个**都要放进来。
+- 目标 30 个左右可用 SKU，最少 20 个。
+
+你可以协助的事：按 Jie 给的 crop 编号建文件夹、复制文件、合并重复的文件夹、解释检查报告。
+
+## 6. 第四步：检查（每做完几个 SKU 跑一次）
+```bash
+python -m src.build_sku_index
+```
+- 输出 `data/sku_labels.csv`（`crop_id,sku,brand`）和 `results/sku_stats.md`。
+- 有 ERROR 时退出码为 1：要么 crop 编号不存在，要么同一个 crop 出现在两个 SKU 里。把 ERROR 原文告诉 Jie。
+- 把报告里的三项转述给 Jie：
+  1. usable SKUs 的数量；
+  2. Not usable 列表和原因（缺 target 还是缺 query）；
+  3. Possibly missed instances：target 图里可能漏放的同款，请人确认。
+
+完成标准：
+- 没有 ERROR；
+- usable SKU ≥ 20（目标约 30）；
+- Possibly missed instances 都已经被人看过。
+
+## 7. 交回
+请 Jie 上传到 Google Drive `COMS4995/WP7/`（没有就新建这个文件夹）：
+- `sku.zip`：整个 `data/sku/`
+- `sku_labels.csv`
+- `results/sku_stats.md`
+- `crops.zip`：整个 `data/crops/`（WP8 要用同样的 crop 编号）
+- SKU 标注用时（分钟）
+
+代码没改就不用提交。改了的话提交到 `wp7` 分支，commit 信息写清楚改了什么，不要加任何 Co-Authored-By 行，然后 `git push`。
+
+## 8. 常见问题
+| 现象 | 处理 |
+|---|---|
+| `pseudo_thr is not locked yet` | `configs/gdino.yaml` 不是最新的，确认在 `wp7` 分支上 |
+| `FileNotFoundError: .../annotations/test_gt.json` | 没做 2.3 |
+| `images missing` 警告 | `images_1600` 不全，需要重新跑 `python -m src.prepare_images`（会补齐，不会覆盖原图） |
+| DINOv2 下载失败 | 检查网络，或者请 Jie 手动下载；不要换成别的模型 |
+| MPS 报错 | 设置 `PYTORCH_ENABLE_MPS_FALLBACK=1` 后重跑；还不行就用 CPU（慢一些，大约 10–20 分钟） |
+| `build_sku_index`：`no crop_id in file name` | 文件被改名了，文件名里要保留 `img_xxxxx__gt__N` 或 `img_xxxxx__pseudo__N` |

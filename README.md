@@ -108,3 +108,4 @@ Step-by-step instructions are in `README_RUN.md` (Chinese).
 | `README_RUN.md` | Local run guide |
 | `ANNOTATION_GUIDE.md`, `WP3_标注说明.md` | Box annotation rules and CVAT steps |
 | `SKU_LABELING_GUIDE.md` | How to build the SKU folders (WP7) |
+| `WP7_RUN.md` | Step-by-step WP7 run instructions for a local coding agent |
