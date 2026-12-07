@@ -101,4 +101,4 @@ Inputs: Drive `COMS4995/WP0-2/` (RUN_LOG.md, meta.csv, sessions.md, exclude.txt,
 - Ran all three encoders on CPU and extracted features for 337 crops. Corrected the CLIP QuickGELU configuration to match the OpenAI checkpoint and reran the evaluation.
 - Final E5 results (Hit@1 / Hit@5 / mAP): CLIP 71.4% / 97.1% / 77.8%; DINOv2-S 88.6% / 97.1% / 87.5%; DINOv2-B 77.1% / 97.1% / 83.8%. DINOv2-S ranked the correct product first in 31 of 35 pairs.
 - Saved the final metrics in `results/E5.json`. See [E5 report](results/e5/E5_report.md) for the evaluation protocol and reproduction commands.
-- WP9 status: the Grounding DINO run reached 60.0% Hit@1 and 77.1% Hit@5. The YOLO comparison is pending WP5's per-image test predictions. The E8 comparison is exploratory because DINOv2-S was selected after reviewing the E5 test results.
+- WP9 / E8 accuracy comparison completed on 35 query–target pairs using DINOv2-S. Hit@1 / Hit@5: GT boxes 88.6% / 97.1%; YOLOv8n 65.7% / 80.0%; Grounding DINO 60.0% / 77.1%. Results are in `results/E8.json`. The comparison used cached detections; live end-to-end latency remains pending.
