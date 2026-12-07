@@ -18,12 +18,12 @@ Photos are our own phone pictures of retail shelves (grocery stores and other re
 | WP2 | Grounding DINO inference (3×3 tiles + full image) | done |
 | WP3 | Human-corrected boxes for val (8 images) and test (28 images) | done |
 | WP4 | Threshold selection on val + teacher evaluation (E1) | done |
-| WP5 | YOLOv8n distillation (E2) | in progress |
-| WP6 | Speed benchmark | to do |
+| WP5 | YOLOv8n distillation (E2) | done: F1 0.564 / AP50 0.593 on test (teacher full image: 0.687 / 0.603) |
+| WP6 | Speed benchmark | done: T4, 606 ms YOLOv8n vs 1050 ms GDINO full image vs 6299 ms tiled |
 | WP7 | Product crops + SKU labeling | done: 20 SKUs, 87 crops, 35 query-target pairs (30 min of labeling) |
-| WP8 | Frozen-feature retrieval: CLIP ViT-B/32, DINOv2-S, DINOv2-B (E5) | to do |
-| WP9 | End-to-end detection + retrieval (E8) | to do |
-| WP11 | Summary tables and figures | to do |
+| WP8 | Frozen-feature retrieval: CLIP ViT-B/32, DINOv2-S, DINOv2-B (E5) | done: best Hit@1 88.6% (DINOv2-S) |
+| WP9 | End-to-end detection + retrieval (E8) | done: Hit@1 65.7% with YOLOv8n boxes vs 88.6% with GT boxes |
+| WP11 | Summary tables and figures | done: `results/summary.md`, `results/figures/` |
 
 Out of scope (cut for time): YOLOv8s, a second pseudo-label threshold, self-training, tiled YOLO training, the sliding-window retrieval baseline (E4), and DINOv2 fine-tuning (E6).
 
@@ -63,13 +63,22 @@ src/make_crops.py         WP7: product crops (GT boxes of test images + pseudo-l
 src/propose_sku_clusters.py   WP7: DINOv2-S candidates for SKU folders (anchored on GT crops)
 src/sku_tool.py           WP7: click-to-select SKU labeling page
 src/build_sku_index.py    WP7: SKU folders / sku_tool export -> data/sku_labels.csv + checks
+src/build_yolo_dataset.py, train_yolo.py, run_e2.py, benchmark_speed.py   WP5/WP6: YOLOv8n student, E2, speed
+src/extract_features.py, eval_retrieval.py    WP8: frozen features, E5
+src/eval_e2e.py           WP9: end-to-end detection + retrieval, E8
+src/summarize.py          WP11: results/summary.md + results/figures/ (300 dpi)
+src/blur_people.py        WP11: blur people in figures (stock COCO YOLOv8n, class person)
 tests/                    pytest unit tests
-results/                  E1 report and tables, annotation checks
+results/                  summary.md, figures/, E1 (e1/), E2, E5, E8 results
 ```
 
 All files exchanged between work packages follow the formats in `TRAINING_PLAN.md` §11. In particular:
 - predictions are in `data/preds/<detector>/<stem>.json`, in original-image pixels, xyxy;
 - ground truth is in `data/annotations/{val,test}_gt.json`, COCO format with a single class `product`.
+
+## Results
+
+All tables and figures: [`results/summary.md`](results/summary.md) (regenerate with `python -m src.summarize`).
 
 ## Quick start
 
@@ -77,7 +86,7 @@ All files exchanged between work packages follow the formats in `TRAINING_PLAN.m
 # install PyTorch for your platform first (https://pytorch.org)
 pip install -r requirements.txt
 python -m src.common.device        # writes configs/hw.yaml
-python -m pytest -q tests          # 18 passed
+python -m pytest -q tests          # 30 passed
 ```
 
 Put the images in `data/raw/`, then:

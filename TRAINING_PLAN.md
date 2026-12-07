@@ -12,18 +12,18 @@
 ### 进度
 | WP | 状态 | 关键结果 / 和原计划不同的地方 |
 |---|---|---|
-| WP0 公共代码 | ✅ 完成 | `src/common/{io,boxes,device,postprocess}.py`；`python -m pytest -q tests` 应为 18 passed |
+| WP0 公共代码 | ✅ 完成 | `src/common/{io,boxes,device,postprocess}.py`；`python -m pytest -q tests` 应为 30 passed |
 | WP1 数据准备 | ✅ 完成 | 576 张。split 用 `make_splits --mode block`（每家店按时间切成连续块）：train 299 / val 64 / test 61；store04 作为 OOD（`split=ood`），不进 train/val/test；剔除图在 `data/exclude.txt` |
 | WP2 GDINO 伪标签 | ✅ 完成 | prompt `product . package . bottle . box . bag . jar . can .`；**3×3 切块** + 整图；原始输出阈值 0.08。每个框带 `source`（tile/full），所以**没有单独的 `gdino_full/` 目录**，不切块的结果用 `filter_boxes(..., cfg={"use_sources": ["full"]}, sources=...)` 得到。B2 多了一步组框抑制（`boxes.group_suppress_mask`） |
 | WP3 人工标注 | ✅ 完成 | 预标注阈值 0.15（不是 0.25）；在 1600 px 副本上标，`merge_coco.py` 换算回原图。val 8 张 / 375 框，test 28 张 / 969 框。用时按每包 30 分钟估算（`results/annotation_time.txt`） |
 | WP4 E1 | ✅ 完成 | **pseudo_thr = 0.25、max_area_frac = 0.30，已锁定**（`configs/gdino.yaml`，不要再改）。test @0.25：P 0.721 / R 0.470 / F1 0.569；只用整图：F1 0.687，0.8 s/张（切块 6.9 s/张）。结果在 `results/e1/`（`E1_report.md`、`test_ablation.csv` 等），不是 `results/E1.json` |
-| WP5 YOLO 蒸馏 | ⏳ 待做 | 只训 **YOLOv8n**，伪标签用锁定的 **0.25** |
-| WP6 速度基准 | ⏳ 待做 | 只测 GDINO 整图、GDINO 切块、YOLOv8n |
+| WP5 YOLO 蒸馏 | ✅ 完成 | 只训 YOLOv8n，伪标签 0.25；conf 0.52（val 上选，`configs/yolo.yaml`）。test：P 0.818 / R 0.430 / F1 0.564 / AP50 0.593（`results/E2.json`） |
+| WP6 速度基准 | ✅ 完成 | T4、batch 1、FP32、50 张：YOLOv8n 606 ms，GDINO 整图 1050 ms，切块 6299 ms（`results/E2_speed.json`） |
 | WP7 crop + SKU 标注 | ✅ 完成 | **20 个可用 SKU、87 张 crop、35 组 (query, target)**，人工 30 分钟。交付在 Drive `COMS4995/WP7/`：`crops.zip`（WP8 必须用这份，crop 编号要一致）、`sku_labels.csv`、`sku_stats.md`、`sku.zip`、`sku_selection_v2.json`。crop 从 `images_1600` 裁；候选以 GT crop 为锚、只在同一家店的其他照片里找（见 §12 WP7） |
-| WP8 E5 | ⏳ 待做 | 只做 E5（三个冻结特征），不做 E4 |
-| WP9 E8 | ⏳ 待做 | |
+| WP8 E5 | ✅ 完成 | Hit@1：CLIP 71.4%，DINOv2-S 88.6%，DINOv2-B 77.1%（`results/E5.json`） |
+| WP9 E8 | ✅ 完成 | DINOv2-S；Hit@1：GT 框 88.6%，YOLOv8n 65.7%，GDINO 切块 60.0%；CPU 延迟 0.78 s vs 20.7 s（`results/E8.json`、`results/e8_live/`） |
 | WP10 E6 | ❌ 不做 | |
-| WP11 汇总出图 | ⏳ 待做 | 读 `results/e1/` 和各 `results/E*.json` |
+| WP11 汇总出图 | ✅ 完成 | `python -m src.summarize` → `results/summary.md` + `results/figures/`（300 dpi，人物打码） |
 
 ### 不做的内容（时间不够，全部按不做处理）
 - YOLOv8s（E2 只有 v8n）

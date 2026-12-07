@@ -10,3 +10,4 @@ annotation_exports/
 results/**/viz/
 *.zip
 .DS_Store
+*.pt

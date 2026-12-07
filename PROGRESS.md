@@ -103,3 +103,19 @@ Inputs: Drive `COMS4995/WP0-2/` (RUN_LOG.md, meta.csv, sessions.md, exclude.txt,
 - Saved the final metrics in `results/E5.json`. See [E5 report](results/e5/E5_report.md) for the evaluation protocol and reproduction commands.
 - WP9 / E8 accuracy comparison completed on 35 query–target pairs using DINOv2-S. Hit@1 / Hit@5: GT boxes 88.6% / 97.1%; YOLOv8n 65.7% / 80.0%; Grounding DINO 60.0% / 77.1%. Results are in `results/E8.json`. The comparison used cached detections;
 - Live CPU benchmarking completed on 35 query–target pairs. Mean end-to-end latency was 0.784 s for YOLOv8n + DINOv2-S and 20.703 s for tiled + full-image Grounding DINO + DINOv2-S. Query embeddings were precomputed for both pipelines. Results are in results/e8_live/E8.json.
+
+## 2026-12-07 — WP11 summary and figures (Jie + Claude)
+- Branch `wp11` = main + `wp5&6` (E2, E2_speed) + `victoria/wp8-wp9` (E5, E8); merged without conflicts.
+- `src/summarize.py` -> results/summary.md (overview, E1, E2 + speed, E5, E8, human cost; missing inputs are shown as
+  "not available") and results/figures/ (300 dpi): fig1 E1 PR curve, fig2 E2 speed vs AP50 (log latency, T4),
+  fig3 E5 bars, fig4 E8 bars, fig5 E8 examples. Colours follow the model in every figure.
+- `src/blur_people.py`: stock COCO YOLOv8n `person` + Gaussian blur; checked on a street photo (4 people blurred);
+  0 people found in the E8 examples. Tests: 30 passed.
+- Points for the report, from reading the results together:
+  - E2 AP floors differ (YOLO 0.001, teacher 0.10), so AP50 0.593 vs 0.603 may favour YOLO; compare P/R/F1.
+  - E8: detection is the larger loss (Hit@1 88.6% with GT boxes -> 65.7% YOLOv8n / 60.0% GDINO tiled).
+  - E8 uses GDINO tiled @ 0.25 (the pseudo-label setting), not the better full-image setting; E8 latency is CPU,
+    E2 latency is T4: not comparable across tables.
+  - E8 retrieval encoder (DINOv2-S) was chosen after E5 on test: exploratory.
+  - Not pushed by WP8: results/e5_confusions/ (failure examples) -> fig6 is skipped. All 5 E8 examples come from the
+    same shelf photo (img_00536).
