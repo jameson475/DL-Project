@@ -32,29 +32,38 @@ repo 是 private。如果 clone 要求登录，停下来让 Jie 用 `jameson475`
 
 如果 `~/DL-Project` 已经存在，就 `cd ~/DL-Project && git fetch origin && git checkout wp7 && git pull`。
 
-### 2.2 接上数据
-数据不在 repo 里，在 Jie 原来的项目文件夹（之前跑 WP1/WP2 的地方）。**先问 Jie 这个文件夹的路径**，然后建软链接：
-```bash
-ln -s <原项目路径>/data data
-```
-检查下面这些文件都在（缺了就停下来告诉 Jie）：
+### 2.2 准备数据（从 Google Drive 下载，约 20 分钟）
+数据不在 repo 里。请 Jie 从 Drive 下载下面 4 个文件（默认在 `~/Downloads`），然后在 repo 根目录建一个真的 `data/` 文件夹（不要用软链接）：
 
-| 路径 | 内容 | 检查 |
+| 文件 | Drive 位置 | 放到哪里 |
 |---|---|---|
-| `data/meta.csv` | 576 行 + 表头 | `split` 列有 train/val/test/ood/excluded |
-| `data/images_1600/` | 长边 1600 的副本 | train+val+test 且 keep=1 的 424 张都要在 |
-| `data/preds/gdino_raw/` | GDINO 原始输出 | 每张图一个 json |
-| `data/annotations/test_gt.json` | test 人工标注（28 张，969 个框） | 见下一步 |
+| 原始照片 zip（约 1.5 GB） | `COMS4995/Data/standardized_images-*.zip` | 解压进 `data/raw/` |
+| `meta.csv` | `COMS4995/WP0-2/meta.csv` | `data/meta.csv`（block 切分的最终版，不要重新跑 make_splits） |
+| `gdino_raw.zip` | `COMS4995/WP0-2/gdino_raw.zip` | 在 `data/preds/` 里解压 → `data/preds/gdino_raw/`（577 个 json） |
+| `annotations_gt.zip` | `COMS4995/WP4/annotations_gt.zip` | 在 `data/` 里解压 → `data/annotations/{val,test}_gt.json` |
 
-### 2.3 放入人工标注
-`test_gt.json` 和 `val_gt.json` 在 Google Drive `COMS4995/WP4/annotations_gt.zip` 里，请 Jie 下载。解压后应得到：
+```bash
+cd ~/DL-Project
+[ -L data ] && rm data                      # 如果之前建过 data 软链接，先删掉（只删链接）
+mkdir -p data/raw data/preds
+unzip ~/Downloads/standardized_images-*.zip -d data/raw
+python -m src.prepare_images                # 生成 data/images/ 和 data/images_1600/，约 10 分钟
+cp ~/Downloads/meta.csv data/meta.csv
+unzip ~/Downloads/gdino_raw.zip -d data/preds
+unzip ~/Downloads/annotations_gt.zip -d data
 ```
-data/annotations/val_gt.json
-data/annotations/test_gt.json
-```
-（zip 里自带 `annotations/` 这一层，所以在 `data/` 目录下解压。）
+硬盘需要约 5 GB。`prepare_images` 不会改 `data/raw/`，也不会碰 `meta.csv`。
 
-### 2.4 环境检查
+检查：
+
+| 路径 | 应该是 |
+|---|---|
+| `data/meta.csv` | 576 行 + 表头；`split` 列有 train/val/test/ood/excluded |
+| `data/images_1600/` | 576 张 jpg（文件名小写，如 `img_00001.jpg`） |
+| `data/preds/gdino_raw/` | 每张图一个 json |
+| `data/annotations/test_gt.json` | test 人工标注：28 张图，969 个框 |
+
+### 2.3 环境检查
 用之前跑 GDINO 的 Python 环境（已装 torch、transformers、scipy、pillow、tqdm、pyyaml）：
 ```bash
 python -m pytest -q tests          # 应为 16 passed
@@ -139,8 +148,8 @@ python -m src.build_sku_index
 | 现象 | 处理 |
 |---|---|
 | `pseudo_thr is not locked yet` | `configs/gdino.yaml` 不是最新的，确认在 `wp7` 分支上 |
-| `FileNotFoundError: .../annotations/test_gt.json` | 没做 2.3 |
-| `images missing` 警告 | `images_1600` 不全，需要重新跑 `python -m src.prepare_images`（会补齐，不会覆盖原图） |
+| `FileNotFoundError: .../annotations/test_gt.json` | 没解压 `annotations_gt.zip`（2.2） |
+| `images missing` 警告 | `images_1600` 不全：确认照片都在 `data/raw/`，再跑 `python -m src.prepare_images`（只补缺的） |
 | DINOv2 下载失败 | 检查网络，或者请 Jie 手动下载；不要换成别的模型 |
 | MPS 报错 | 设置 `PYTORCH_ENABLE_MPS_FALLBACK=1` 后重跑；还不行就用 CPU（慢一些，大约 10–20 分钟） |
 | `build_sku_index`：`no crop_id in file name` | 文件被改名了，文件名里要保留 `img_xxxxx__gt__N` 或 `img_xxxxx__pseudo__N` |
