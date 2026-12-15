@@ -1,4 +1,4 @@
-"""Shared detection post-processing (TRAINING_PLAN §3 B2 + box-in-box suppression from the pilot)."""
+"""Shared detection post-processing (TRAINING_PLAN §4 B2, including group-box suppression)."""
 import numpy as np
 
 from .boxes import area, as_array, group_suppress_mask, nms

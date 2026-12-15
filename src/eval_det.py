@@ -1,4 +1,4 @@
-"""WP4: detection metrics against a COCO GT file (TRAINING_PLAN §3 B5, reused by WP5 / WP9).
+"""WP4: detection metrics against a COCO GT file (TRAINING_PLAN §4 B5, reused by WP5 / WP9).
 
 python -m src.eval_det --gt data/annotations/test_gt.json --pred-dir data/preds/gdino_raw --thr 0.2
 python -m src.eval_det --gt data/annotations/test_gt.json --pred-dir data/preds/yolov8n --no-filter

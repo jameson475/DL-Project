@@ -1,4 +1,4 @@
-"""WP3: merge CVAT COCO exports into data/annotations/{val,test}_gt.json (TRAINING_PLAN §11 format).
+"""WP3: merge CVAT COCO exports into data/annotations/{val,test}_gt.json (TRAINING_PLAN §5 format).
 
 python -m src.merge_coco --split val  annotation_exports/val.zip
 python -m src.merge_coco --split test annotation_exports/test_A.zip annotation_exports/test_B.zip annotation_exports/test_C.zip

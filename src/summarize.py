@@ -1,4 +1,4 @@
-"""WP11: one summary of every experiment + report figures (TRAINING_PLAN §8).
+"""WP11: one summary of every experiment + report figures (TRAINING_PLAN §4 F).
 
 python -m src.summarize [--results results] [--no-blur]
 

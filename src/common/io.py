@@ -1,4 +1,4 @@
-"""Readers/writers for the file formats in TRAINING_PLAN §11."""
+"""Readers/writers for the file formats in TRAINING_PLAN §5."""
 import csv, json
 from pathlib import Path
 

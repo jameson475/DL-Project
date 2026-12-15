@@ -1,4 +1,4 @@
-"""WP11: blur people in figures (TRAINING_PLAN §8).
+"""WP11: blur people in figures (TRAINING_PLAN §4 F).
 
 python -m src.blur_people IMG [IMG ...] [--out-dir DIR] [--conf 0.25]   # default: overwrite in place
 

@@ -7,7 +7,7 @@ python -m src.make_splits [--mode block|session] [--seg-gap-s 20] [--store-gap-m
                largest time gap within +-8% of the 70% / 80% points. Smaller stores and images without a
                timestamp go to train. Only 2 split boundaries per store -> adjacent shots of the same shelf
                rarely end up in different splits, and val/test cover every large store.
---mode session shuffle sessions and assign greedily to hit 70/10/20 (TRAINING_PLAN A3). With continuous
+--mode session shuffle sessions and assign greedily to hit 70/10/20 (TRAINING_PLAN §4 A3). With continuous
                shooting this needs a ~20 s gap and produces many train/test boundaries inside one aisle.
 
 Reads data/meta_raw.csv, data/exclude.txt, data/ood.txt (both optional; one stem per line, '#' comments),

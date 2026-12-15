@@ -1,4 +1,4 @@
-"""Device detection + hardware tier (TRAINING_PLAN §1.1). Run directly to (re)generate configs/hw.yaml."""
+"""Device detection + hardware tier (TRAINING_PLAN §3). Run directly to (re)generate configs/hw.yaml."""
 import os
 from pathlib import Path
 

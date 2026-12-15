@@ -11,7 +11,7 @@ python -m src.make_crops [--src images_1600] [--max-side 384]
   data/images (--src images). Boxes are stored in ORIGINAL-image pixels either way (x1..y2 in index.csv = the box
   before the margin), so detections and GT can be matched to crops later.
 
-Writes data/crops/index.csv: crop_id,file,stem,split,source,x1,y1,x2,y2   (TRAINING_PLAN §11)
+Writes data/crops/index.csv: crop_id,file,stem,split,source,x1,y1,x2,y2   (TRAINING_PLAN §5)
 """
 import argparse
 from pathlib import Path

@@ -1,102 +1,102 @@
-# 标注指南（WP3：修正 val / test 的检测框）
+# Annotation guide (WP3: correcting the val / test boxes)
 
-我们要做的是**修正** Grounding DINO 的预标注，不用从零开始画。只有一个类别 `product`。
-范围是**零售场景里的商品**，不只是超市食品：玩具、潮玩、书、水杯、化妆品、沐浴球等都算。
-修好的框就是 E1（老师模型）、E2（YOLO 学生）和 E8（端到端）的标准答案，**标得准不准直接决定所有检测指标**，
-所以请按下面的规则统一来。
+We **correct** Grounding DINO pre-labels instead of drawing from scratch. There is one class, `product`.
+It covers **any retail product**, not only groceries: toys, collectible figures, books, cups, cosmetics, bath bombs and so on.
+The corrected boxes are the ground truth for E1 (teacher), E2 (YOLO student) and E8 (end to end), so **their quality decides every detection metric**.
+Please follow the rules below so that all annotators label the same way.
 
-| 包 | 张数 | 谁标 | 预计用时 |
-|---|---|---|---|
-| `val` | 8 | 1 人，**最先标** | 1–1.5 h |
-| `test_A` / `test_B` / `test_C` | 10 / 9 / 9 | 3 人各一个 | 每人 1.5–2 h |
+| Pack | Photos | Annotator |
+|---|---|---|
+| `val` | 8 | Jie (labeled first) |
+| `test_A` / `test_B` / `test_C` | 10 / 9 / 9 | Jie / Yuhan / Zhicheng |
 
-**顺序：val 标完先交回来。**有了 val 就能锁定阈值，YOLO 可以先开始训练；test 在训练的同时标就行。
-
----
-
-## 1. 标注规则
-
-### 要标的
-1. **每一件能看到正面的商品单独画一个框。**一排 6 瓶就画 6 个框，不要框一整排或一整组。
-2. 整件出售、整体包装的多件装（比如 6 罐一提的饮料、一整箱啤酒）算**一件**。
-3. 一摞叠起来的盒子（比如啤酒堆头）：**每个能看到的箱子侧面都单独画一个框**。
-4. 挂着的商品（袋装零食、背包等）：每件一个框。
-5. 冷柜或鲜食柜里**有包装、贴了价签的托盘或盒子**：每个算一件。
-6. 展示柜里的商品（玻璃罩里的公仔、样品）：看得清就每件一个框；整个展示柜、价签屏、海报和立牌不标。
-7. 被挡住的商品：**露出 ≥ 30%** 的才标，只框**露出来的部分**，不要去猜被挡住的轮廓。
-8. 被照片边缘切掉的商品：露出 ≥ 30% 的标，框到图片边缘为止。
-9. 玻璃门后面的商品：看得清就标。
-
-### 不标的
-- 价签、货架标签、促销牌、货架边、空位、玻璃门框、冷柜灯条。
-- 遮挡超过 70% 的商品，比如后排只露出瓶盖或顶边的。
-- **太小、放大以后也认不出是单独一件商品的**（在 1600 px 的图上，大概短边不到 20 px）。
-- 堆在一起、分不出单件的散装货，比如散装水果蔬菜、活海鲜、冰上的鱼。
-  （**能分出单件的**无包装商品要标：沐浴球、展示的潮玩公仔、挂着的钥匙扣等，每件一个框。）
-- 玻璃或镜面里的倒影；人、购物车。
-- **商品包装上印的图片**（比如包装上的食物照片）。预标注里常见这种框，删掉。
-
-### 框的松紧
-- 框要贴着商品可见的外轮廓。某一边偏差**超过这条边长的 10%**，就要拖一下修正。
-- **不要旋转框**，只用水平的矩形。CVAT 的框有个旋转手柄，转过的框合并时会报错。
-
-### 拿不准的
-不要花太多时间纠结。把图片名和情况写到 `results/annotation_notes.txt`，比如
-`img_00542 左上角那排玻璃瓶后面的小罐子算不算`，最后由一个人统一决定。
+Val was labeled first so that the pseudo-label threshold could be locked and YOLO training could start while test was being labeled.
 
 ---
 
-## 2. 预标注常见的错误（重点检查）
-- **大框**：框住整个货架格、一整排或一整组商品的。删掉。
-- **重复框**：同一件商品上有两个错位的框。保留贴得更紧的那个。
-- **碎框**：一件大商品被切成两三块（切块推理在近景图上会出现）。删掉碎块，重画一个完整的框。
-- **漏框**：深色包装、反光的瓶子、货架最上层和最下层、图片边缘。
+## 1. Labeling rules
 
-**建议的修正顺序**（比边看边改快）：先把错的框全部删掉，再补漏掉的，最后修正松紧。
+### Label
+1. **One box for every product whose front is visible.** A row of 6 bottles gets 6 boxes, never one box around the row or group.
+2. A multi-pack sold as one unit (a 6-can pack, a case of beer) counts as **one** product.
+3. A stack of boxes (e.g. a beer display): **one box for every visible case side**.
+4. Hanging products (snack bags, backpacks): one box each.
+5. **Packaged, price-labeled trays or boxes** in fridges or fresh-food cases: one each.
+6. Products in display cases (figures under glass, samples): one box each if clearly visible; do not label the case itself, price screens, posters or stands.
+7. Occluded products: label only if **≥ 30% is visible**, and box **only the visible part**; do not guess the hidden outline.
+8. Products cut by the photo edge: label if ≥ 30% is visible, with the box ending at the edge.
+9. Products behind glass doors: label if clearly visible.
 
-> 注意：预标注只是起点，**不要因为有框就默认它是对的**。我们会用这份标注评估 Grounding DINO 本身，
-> 如果照单全收预标注，老师模型的分数就会虚高。
+### Do not label
+- Price tags, shelf labels, promotion signs, shelf edges, empty spots, glass door frames, fridge light strips.
+- Products more than 70% occluded, e.g. back-row items showing only a cap or top edge.
+- **Items too small to tell apart as one product even when zoomed in** (roughly a short side under 20 px on the 1600 px photo).
+- Loose goods that cannot be separated into single items: loose fruit and vegetables, live seafood, fish on ice.
+  (Unpackaged items that **can** be separated are labeled: bath bombs, displayed figures, hanging key chains, one box each.)
+- Reflections in glass or mirrors; people, shopping carts.
+- **Pictures printed on a package** (e.g. a food photo on the box). Pre-labels often contain these; delete them.
+
+### Box tightness
+- Boxes follow the visible outline of the product. If one side is off by **more than 10% of that side's length**, adjust it.
+- **Do not rotate boxes**; use axis-aligned rectangles only. CVAT boxes have a rotation handle, and rotated boxes fail at merge time.
+
+### When unsure
+Do not spend long on it. Write the photo name and the case into `results/annotation_notes.txt`, e.g.
+`img_00542 do the small jars behind the glass bottles in the top-left row count?`; one person makes the final call.
 
 ---
 
-## 3. CVAT 操作步骤
+## 2. Common pre-label errors (check these first)
+- **Large boxes** around a whole shelf bay, a row or a group of products. Delete them.
+- **Duplicate boxes**: two offset boxes on one product. Keep the tighter one.
+- **Fragments**: one large product split into two or three pieces (tiling causes this on close-up photos). Delete the pieces and draw one full box.
+- **Missed products**: dark packaging, reflective bottles, the top and bottom shelves, photo edges.
 
-用 https://app.cvat.ai （免费账号就够），每人建自己的任务。
+**Suggested order** (faster than fixing as you go): delete all wrong boxes first, then add the missed ones, then fix tightness.
 
-1. **建任务**：Tasks → **+** → Create a new task
-   - Name：填包名，比如 `test_B`
-   - Labels：Add label → 名字填 **`product`**（必须是这个名字，小写），类型选 Rectangle（或 Any）→ Done
-   - Select files：把 `annotation_pack/<包名>/images/` 里的**全部** jpg 拖进去
-   - Advanced configuration → **Image quality 改成 95**（默认 70 时小商品会糊）
+> Note: pre-labels are only a starting point. **A box is not correct just because it is there.** These labels are used to
+> evaluate Grounding DINO itself; accepting the pre-labels as they are would inflate the teacher's score.
+
+---
+
+## 3. CVAT steps
+
+Use app.cvat.ai (a free account is enough); each annotator creates their own task.
+
+1. **Create a task**: Tasks → **+** → Create a new task
+   - Name: the pack name, e.g. `test_B`
+   - Labels: Add label → name **`product`** (exactly this, lower case), type Rectangle (or Any) → Done
+   - Select files: drag in **all** jpgs from `annotation_pack/<pack>/images/`
+   - Advanced configuration → **Image quality 95** (at the default 70, small products blur)
    - Submit & Open
-2. **导入预标注**：在任务页面 Actions → **Upload annotations** → 格式选 **COCO 1.0** → 选
-   `annotation_pack/<包名>/prelabels_<包名>.json` → OK。打开 Job，应该能看到绿框。
-3. **标注**：打开 Job（任务页面下方的 Job #...）。
-   - `N` 新画一个矩形（点两个对角）；选中框后按 `Delete` 删除；拖框的角调整大小
-   - `F` 下一张，`D` 上一张；滚轮缩放，按住拖动画面
-   - **经常按 `Ctrl+S` 保存**
-4. **导出**：任务页面 Actions → **Export task dataset** → 格式选 **COCO 1.0**，**不要**勾选 Save images → OK。
-   在右上角的通知（或 Requests 页面）里下载 zip，**改名成 `<包名>.zip`**（比如 `test_B.zip`）。
-5. **交回**：把 zip 放到 Drive 的 `COMS4995/WP3/annotation_exports/`。记下用时（见下一节）。
+2. **Import the pre-labels**: on the task page, Actions → **Upload annotations** → format **COCO 1.0** →
+   `annotation_pack/<pack>/prelabels_<pack>.json` → OK. Open the job; the green boxes should be there.
+3. **Label**: open the job (Job #... at the bottom of the task page).
+   - `N` draws a new rectangle (click two corners); `Delete` removes the selected box; drag a corner to resize
+   - `F` next photo, `D` previous photo; scroll to zoom, drag to pan
+   - **Save often with `Ctrl+S`**
+4. **Export**: on the task page, Actions → **Export task dataset** → format **COCO 1.0**, **without** Save images → OK.
+   Download the zip from the notification (or the Requests page) and **rename it `<pack>.zip`** (e.g. `test_B.zip`).
+5. **Hand in**: put the zip in Drive `COMS4995/WP3/annotation_exports/` and note the time spent (next section).
 
 ---
 
-## 4. 记录用时
-报告里要写人工成本，所以每个包标完后，在 `results/annotation_time.txt` 加一行（或者直接发给 Jie）：
+## 4. Time spent
+The report needs the human cost, so after each pack add a line to `results/annotation_time.txt`:
 ```
 part,annotator,minutes,n_images
-val,jz,75,8
+val,Jie,30,8
 ```
 
 ---
 
-## 5. 交回之后（Jie / agent 来跑）
+## 5. After hand-in
 ```bash
 python -m src.merge_coco --split val  annotation_exports/val.zip
 python -m src.merge_coco --split test annotation_exports/test_A.zip annotation_exports/test_B.zip annotation_exports/test_C.zip
 python -m src.check_gt data/annotations/val_gt.json data/annotations/test_gt.json
 ```
-- `merge_coco` 会把 1600 px 上画的框换算回原图坐标，重新编号 image id 和 annotation id（多人的导出不会冲突），
-  并检查有没有漏图、重复的图、split 错误或旋转过的框。
-- `check_gt` 会检查格式和越界，列出没有框的图、几乎重合的框（通常是改框时忘了删掉的旧框），
-  并统计相对预标注**保留了多少、删了多少、补了多少** → `results/gt_check.md`（可以写进报告）。
+- `merge_coco` maps the boxes drawn on the 1600 px copies back to full-resolution coordinates, renumbers image and annotation ids
+  (so exports from several people never clash), and checks for missing photos, duplicate photos, wrong splits and rotated boxes.
+- `check_gt` checks the format and out-of-bounds boxes, lists photos without boxes and near-duplicate boxes (usually an old box left behind
+  while editing), and counts how many pre-labels were **kept, deleted and added** → `results/gt_check.md`.

@@ -8,7 +8,7 @@ Hand-made folders: data/sku/<sku>/*.jpg (copied from data/sku_candidates/ or dat
 the crop_id (img_00123__gt__4 / img_00123__pseudo__7); prefixes such as "nb03_0.81__" are fine.
 Folder name = SKU name; "<brand>__<product>" (two underscores) also fills the brand column.
 
-Checks (TRAINING_PLAN §5 D2):
+Checks (TRAINING_PLAN §4 D2):
 - every file maps to a crop in data/crops/index.csv; no crop is in two SKUs (errors, exit code 1);
 - usable SKU: >= 1 GT crop in a test GT image B (target) and >= 1 crop from another photo A != B (query);
 - rule 3, "label every instance of the SKU in a target image": lists unlabeled GT crops in the SKU's target

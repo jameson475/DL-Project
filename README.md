@@ -7,7 +7,7 @@ The project has two objectives:
 1. **Label-free shelf detection.** Grounding DINO is a zero-shot teacher. It produces pseudo-labels, which are distilled into a single-class YOLOv8n detector. The teacher and the student are compared on a small human-corrected test set, for accuracy and for speed.
 2. **Fine-grained product retrieval.** Frozen CLIP and DINOv2 features are compared for finding a given product (SKU) on a shelf photo. The best detector is then combined with the best feature model for an end-to-end evaluation.
 
-Photos are our own phone pictures of retail shelves (grocery stores and other retail stores), about 570 images. The images are **not** in this repository; they are shared separately with the team.
+Photos are our own phone pictures of retail shelves (grocery stores and other retail stores), 576 photos from 10 stores. The images are **not** in this repository; they are shared separately with the team.
 
 ## Status
 
@@ -27,24 +27,25 @@ Photos are our own phone pictures of retail shelves (grocery stores and other re
 
 Out of scope (cut for time): YOLOv8s, a second pseudo-label threshold, self-training, tiled YOLO training, the sliding-window retrieval baseline (E4), and DINOv2 fine-tuning (E6).
 
-`TRAINING_PLAN.md` is the full specification. Its first section, "当前状态与范围", is the current scope and overrides the rest. The plan and the run guides are written in Chinese.
+`TRAINING_PLAN.md` records the scope, protocol, file formats and status of every work package.
 
-## Results so far (E1, Grounding DINO teacher)
+## Results
 
-The threshold was chosen on val only and then locked: `box_thr = 0.25`, `max_area_frac = 0.30` (see `configs/gdino.yaml`).
+All tables and figures: [`results/summary.md`](results/summary.md) (regenerate with `python -m src.summarize`).
 
-Test set: 28 images, 969 boxes. Matching uses IoU 0.5. mAP is computed on all boxes with score ≥ 0.10.
+| Experiment | Result (test) |
+|---|---|
+| E1 teacher, Grounding DINO 3×3 tiles + full image @0.25 | P 0.721 / R 0.470 / F1 0.569 / AP50 0.558, 6.9 s per photo (MacBook GPU) |
+| E1 teacher, full image only @0.15 | P 0.741 / R 0.640 / F1 0.687 / AP50 0.603, 0.8 s per photo |
+| E2 student, YOLOv8n @0.52 | P 0.818 / R 0.430 / F1 0.564 / AP50 0.593, 3.1M parameters |
+| E5 frozen retrieval, Hit@1 | CLIP 71.4%, DINOv2-S 88.6%, DINOv2-B 77.1% |
+| E8 end to end (DINOv2-S), Hit@1 | GT boxes 88.6%, YOLOv8n 65.7%, Grounding DINO 60.0% |
 
-| Setting | Threshold | Precision | Recall | F1 | mAP@0.5 | mAP@0.5:0.95 | s / image |
-|---|---|---|---|---|---|---|---|
-| 3×3 tiles + full image | 0.25 | 0.721 | 0.470 | 0.569 | 0.558 | 0.462 | 6.9 |
-| Full image only | 0.15 | 0.741 | 0.640 | 0.687 | 0.603 | 0.482 | 0.8 |
+Thresholds were chosen on val only and then locked (`configs/gdino.yaml`: `box_thr = 0.25`, `max_area_frac = 0.30`). Detection is evaluated on 28 test photos with 969 human-corrected boxes, matched at IoU 0.5; mAP uses all boxes with score ≥ 0.10.
 
-Two findings from E1:
+Two findings from E1 (full report: `results/e1/E1_report.md`):
 - **Val and test disagree on the threshold.** The best threshold on test would be 0.15 (F1 0.682), not 0.25. The val set is small: 8 images from 3 shelf segments, mostly bottles and cartons, which Grounding DINO scores high. Test has 14 segments with lower-scoring products (noodle bags, seafood trays, toys). The threshold was not re-tuned on test.
 - **Tiling does not pay off.** Full-image inference alone is more accurate and about 9× faster.
-
-The full report is in `results/e1/E1_report.md`.
 
 ## Repository layout
 
@@ -72,13 +73,9 @@ tests/                    pytest unit tests
 results/                  summary.md, figures/, E1 (e1/), E2, E5, E8 results
 ```
 
-All files exchanged between work packages follow the formats in `TRAINING_PLAN.md` §11. In particular:
+All files exchanged between work packages follow the formats in `TRAINING_PLAN.md` §5. In particular:
 - predictions are in `data/preds/<detector>/<stem>.json`, in original-image pixels, xyxy;
 - ground truth is in `data/annotations/{val,test}_gt.json`, COCO format with a single class `product`.
-
-## Results
-
-All tables and figures: [`results/summary.md`](results/summary.md) (regenerate with `python -m src.summarize`).
 
 ## Quick start
 
@@ -106,14 +103,14 @@ python -m src.eval_det --gt data/annotations/test_gt.json --pred-dir data/preds/
 python -m src.eval_det --gt data/annotations/test_gt.json --pred-dir data/preds/yolov8n --no-filter
 ```
 
-Step-by-step instructions are in `README_RUN.md` (Chinese).
+Step-by-step instructions are in `README_RUN.md`.
 
 ## Documents
 
 | File | Content |
 |---|---|
-| `TRAINING_PLAN.md` | Full plan, file formats, and work packages; the first section is the current scope |
+| `TRAINING_PLAN.md` | Scope, protocol, file formats and work-package status |
 | `PROGRESS.md` | Log of what was done, with key numbers |
 | `README_RUN.md` | Local run guide |
 | `ANNOTATION_GUIDE.md` | Box annotation rules (WP3) |
-| `SKU_LABELING_GUIDE.md` | How to build the SKU folders (WP7) |
+| `SKU_LABELING_GUIDE.md` | How the SKU labels were built with the click-to-select page (WP7) |

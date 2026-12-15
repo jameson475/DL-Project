@@ -1,110 +1,94 @@
-# SKU 标注说明（WP7）
+# SKU labeling guide (WP7)
 
-E5 / E8 要回答的问题是：给一张商品小图（query），能不能在另一张货架照片（target）里找到同一个商品。
-所以我们要人工整理出一批 **SKU 文件夹**：每个文件夹放同一个商品的所有 crop。
+E5 and E8 ask: given a small product image (the query), can we find the same product in another shelf photo (the target)?
+For this we build a set of **SKUs** by hand: each SKU holds every crop of one product.
 
-**目标：30 个左右可用的 SKU，最少 20 个。** 用点选网页，20 个 SKU 预计 30 分钟以内，也可以几个人分着做。
+**Result: 20 usable SKUs, 87 crops, 35 (query, target) pairs, 30 minutes of labeling** with the click-to-select page below.
 
 ---
 
-## 一、先跑脚本（在有全部图片的电脑上，约 10 分钟）
+## 1. Scripts (on a machine with all photos, about 10 minutes)
 
-需要：`data/images_1600/`、`data/meta.csv`、`data/preds/gdino_raw/`、`data/annotations/test_gt.json`（在 Drive `COMS4995/WP4/annotations_gt.zip` 里）。
+Needs `data/images_1600/`, `data/meta.csv`, `data/preds/gdino_raw/`, `data/annotations/test_gt.json` (in Drive `COMS4995/WP4/annotations_gt.zip`).
 
 ```bash
-python -m src.make_crops              # 裁 crop -> data/crops/{gt,pseudo}/ 和 data/crops/index.csv
-python -m src.propose_sku_clusters    # 候选 -> data/sku_candidates/index.html 和点选网页 sku_tool.html（第一次会下载约 90 MB 的 DINOv2-S）
+python -m src.make_crops              # crops -> data/crops/{gt,pseudo}/ and data/crops/index.csv
+python -m src.propose_sku_clusters    # candidates -> data/sku_candidates/index.html and the click-to-select page sku_tool.html
+                                      # (the first run downloads DINOv2-S, about 90 MB)
 ```
 
-- **GT crop**（`__gt__`）：28 张 test 标注图里的每个框，可以当 target。
-- **伪标签 crop**（`__pseudo__`）：其他照片里 GDINO 在 0.25 阈值下的框，可以当 query。
-- 每个候选 `c001`、`c002` …… = 一组长得一样的 GT crop（橙色框）+ 同一家店其他照片里最像的 crop（按相似度排序，数字是相似度）。
+- **GT crops** (`__gt__`): every box in the 28 labeled test photos; these can be targets.
+- **Pseudo-label crops** (`__pseudo__`): GDINO boxes at threshold 0.25 in the other photos; these can be queries.
+- Each candidate `c001`, `c002`, ... = a group of identical-looking GT crops (orange frame) + the most similar crops from other photos of the same store, sorted by similarity (the number shown).
 
-> 注意：DINOv2 会把**包装风格相似但不是同一个商品**的东西也排得很靠前（比如各种彩色零食袋，相似度 0.8 以上也很常见）。
-> 候选只是帮你缩小范围，**每一张都要自己看**。
-
----
-
-## 二、什么算同一个 SKU
-
-- **同一个商品、同一个口味或规格**才算同一个 SKU。
-  - 同品牌不同口味（比如辣味和原味）= **不同** SKU。
-  - 同一商品的大包装和小包装 = **不同** SKU。
-- 同一个商品，拍摄角度不同、有反光、部分被挡住，都算同一个 SKU。
-- 被挡住或切掉一大半、认不出是哪个口味的 crop，**不要放进去**。
-
-**优先选**：
-- 在两三张不同照片里都出现的商品；
-- 同品牌有好几种口味或规格并排放的商品。这种难度高，分析时更有价值，可以每种口味各做一个 SKU。
+> Note: DINOv2 also ranks **different products with similar packaging** very high (various colourful snack bags often score above 0.8).
+> Candidates only narrow the search; **every crop has to be checked by eye**.
 
 ---
 
-## 三、操作步骤：点选网页（推荐）
+## 2. What counts as one SKU
 
-`python -m src.propose_sku_clusters` 跑完后会多一个 `data/sku_candidates/sku_tool.html`（只想重新生成网页、不重算特征：`python -m src.sku_tool`）。用浏览器打开它。
+- **The same product with the same flavour and size** is one SKU.
+  - Same brand, different flavour (e.g. spicy and original) = **different** SKUs.
+  - Large and small packs of the same product = **different** SKUs.
+- The same product seen from another angle, with glare or partly hidden, is still the same SKU.
+- Leave out crops that are so hidden or cut off that the flavour cannot be told.
 
-每个候选一张卡片，分三行：
-- ① 橙色框 = 目标：test 标注图里的这个商品；
-- ② 其他照片里最像的 crop，数字是相似度。包装像的不同商品也会很高，要逐个看；
-- ③ 点开"目标图里的其他商品"：同一张 test 图里所有的 GT crop。
+**Prefer**:
+- products that appear in two or three different photos;
+- brands with several flavours or sizes side by side. These are harder and more useful for analysis; each flavour can be its own SKU.
 
-每个 SKU 的操作：
-1. **点图片**选中（绿框 + ✓），再点一次取消。鼠标停在图上，右下角显示大图。
-2. 选中：① 里是这个商品的、② 里是这个商品的、③ 里是这个商品的**全部**。
-   - **关键规则：target 图里这个商品的每一个都要选上**（③ 就是为这个准备的）。漏掉的那个会被当成"错误答案"，检索结果就不公平了。
-3. 在输入框写 SKU 名字，点"保存为 SKU"。
-   - 全小写，不要空格，品牌和商品之间用**两个下划线**，例如 `nissin__cup_noodle_seafood`；不知道品牌就只写商品名，例如 `duck_eggs_6pk`。
-   - 同一个商品分散在好几个候选里：在另一张卡片里选好，写**同一个名字**保存，会合并进去。
-4. 不想要的候选点"跳过"；勾选上方"隐藏已处理"只看没处理的。
-5. 每个 SKU 至少要有 1 张橙色目标图 + 1 张来自**另一张照片**的图，否则网页会提醒"不能用"。
-6. 同一个 crop 只能在一个 SKU 里：已在别的 SKU 里的图会变淡，并写着"已在 xxx"；再选它保存会问你要不要移过来。
+---
 
-进度自动存在浏览器里（同一个浏览器关掉再开还在）。顶栏显示已保存和可用的 SKU 数，下面一排是已保存的 SKU，✕ 可以删除。
+## 3. Click-to-select page
 
-做完（或做一部分）点"**导出 sku_selection.json**"，然后：
+After `python -m src.propose_sku_clusters` there is a `data/sku_candidates/sku_tool.html` (to rebuild only the page without recomputing features: `python -m src.sku_tool`). Open it in a browser.
+
+Each candidate is a card with three rows:
+- ① orange frame = target: this product in a labeled test photo;
+- ② the most similar crops from other photos, with their similarity. Different products with similar packaging also score high, so check each one;
+- ③ "Other products in the target photo": every GT crop in the same test photo.
+
+For each SKU:
+1. **Click a crop** to select it (green frame + ✓); click again to deselect. Hovering shows a large preview in the bottom-right corner.
+2. Select the crops of this product in ①, in ②, and **all** of them in ③.
+   - **Key rule: every instance of the product in the target photo must be selected** (row ③ is there for this). A missed copy would count as a wrong answer at retrieval time and make the results unfair.
+3. Type the SKU name and click "Save as SKU".
+   - Lower case, no spaces, **two underscores** between brand and product, e.g. `nissin__cup_noodle_seafood`; without a brand, just the product, e.g. `duck_eggs_6pk`.
+   - If one product is spread over several candidates, select it in another card and save it under **the same name**; it is merged.
+4. Click "Skip" for unwanted candidates; tick "Hide done" at the top to see only open ones.
+5. Each SKU needs at least 1 orange target crop + 1 crop from **another photo**; otherwise the page marks it "not usable".
+6. A crop can belong to one SKU only: crops already in another SKU are faded and say "in xxx"; saving one again asks whether to move it.
+
+Progress is saved in the browser (it survives closing and reopening the same browser). The top bar shows saved and usable SKUs; the row below lists saved SKUs, and ✕ deletes one.
+
+When done (or partly done), click "**Export sku_selection.json**", then:
 
 ```bash
 python -m src.build_sku_index --json ~/Downloads/sku_selection.json
 ```
 
-它会自动建 `data/sku/<名字>/` 文件夹并把图片放进去，再做第四节的检查。可以反复导出、反复跑。
-
-几个人分着做：每人导出自己的 json，一个人用"导入"把别人的 json 合进来（同名 SKU 会合并），再导出一份总的。
-
-### 手动方式（不用网页时）
-
-在 `data/sku/<名字>/` 里放 crop 图片：从 `data/sku_candidates/c0xx/` 或 `data/crops/gt/` **复制**进去，文件名不用改（脚本从文件名里认出 crop 编号）。`data/sku_candidates/gt_by_image.html` 列出每张 test 图的全部 GT crop。网页导出的和手动建的文件夹可以混用。
+This builds the `data/sku/<name>/` folders and runs the checks in section 4. You can export and run it as often as you like.
+To combine work from several people, use "Import" to load another person's json (SKUs with the same name are merged), then export one combined file.
 
 ---
 
-## 四、检查（每做完几个就跑一次）
+## 4. Checks
 
-```bash
-python -m src.build_sku_index --json ~/Downloads/sku_selection.json   # 用网页时；手动建文件夹就不加 --json
-```
+`build_sku_index` writes `data/sku_labels.csv` and a report in `results/sku_stats.md`. Look at three things:
+1. **usable SKUs**: how many there are.
+2. **Not usable**: missing a target (no GT crop) or missing a query (every crop comes from the target photo itself). Add crops or delete the SKU.
+3. **Possibly missed instances**: GT crops in the target photo that look like the SKU but are not in it. Check each: if it is the same product, add it in the page (save under the same name) and export again; if not, ignore it.
 
-- 生成 `data/sku_labels.csv`，报告在 `results/sku_stats.md`。
-- 报告里看三样：
-  1. **usable SKUs** 有多少个，目标 30 个左右。
-  2. **Not usable**：缺 target（没有 GT crop），或者缺 query（所有 crop 都来自 target 图本身）。补上或删掉这个文件夹。
-  3. **Possibly missed instances**：target 图里没放进来、但长得很像的 GT crop。逐个看一眼：是同一个商品就回网页里加上（同名保存）再导出，不是就不用管。
-- 有 ERROR（比如一个 crop 在两个 SKU 里）时，脚本会报错，改完再跑。
+On an ERROR (e.g. one crop in two SKUs) the script stops; fix it and run again.
 
 ---
 
-## 五、几个人分着做
+## 5. Hand-in
 
-- 按 **test 图所在的店**分最省事：橙色 GT crop 的文件名里有图片编号，看 `data/meta.csv` 的 `store` 列就知道是哪家店。
-  不同的店基本不会有同一个 SKU，不会撞车。
-- 每个人在自己电脑上建 `data/sku/`，最后把所有文件夹合到一起，再跑一次 `build_sku_index`。如果两个人做了同一个商品，把两个文件夹合并成一个。
-
----
-
-## 六、交回
-
-放到 Drive `COMS4995/WP7/`：
-- `sku_selection.json`：网页导出的点选结果
-- `sku.zip`：整个 `data/sku/` 文件夹
-- `sku_labels.csv`、`sku_stats.md`
-- `crops.zip`：整个 `data/crops/` 文件夹（WP8 抽特征要用，crop 编号必须一致）
-- 用时（分钟），写进报告的人工成本
+Put in Drive `COMS4995/WP7/`:
+- `sku_selection.json`: the page export
+- `sku.zip`: the whole `data/sku/` folder
+- `sku_labels.csv`, `sku_stats.md`
+- `crops.zip`: the whole `data/crops/` folder (WP8 extracts features from it; crop ids must match)
+- the time spent (minutes), for the human cost in the report
