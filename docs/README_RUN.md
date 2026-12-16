@@ -1,6 +1,6 @@
 # Run guide: data preparation, pseudo-labels, ground truth, E1 and SKU labels (WP0–WP4, WP7)
 
-Run every command from the project root (the folder that holds this file).
+Run every command from the project root (the folder that holds README.md).
 
 ## 0. Environment (about 10 minutes)
 ```bash

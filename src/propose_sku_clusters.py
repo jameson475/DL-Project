@@ -15,7 +15,7 @@ photo). So candidates are anchored on the GT crops:
 4. data/sku_candidates/c<rank>/ holds the group's GT crops (gt__<crop_id>.jpg) and the neighbours
    (nb<rank>_<sim>__<crop_id>.jpg); index.html shows them all; gt_by_image.html shows every GT crop per test image.
 The folder is rebuilt on every run. Candidates are only suggestions: the SKU folders in data/sku/ are the labels
-(see SKU_LABELING_GUIDE.md). File names may keep any prefix: build_sku_index.py finds the crop_id inside them.
+(see docs/SKU_LABELING_GUIDE.md). File names may keep any prefix: build_sku_index.py finds the crop_id inside them.
 """
 import argparse, html, shutil
 from collections import defaultdict

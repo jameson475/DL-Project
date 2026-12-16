@@ -180,7 +180,7 @@ def main():
         allsess = {r["session"] for r in meta if r["split"] == sp}
         got = {r["session"] for r in sel[sp]}
         print(f"[WP3] {sp}: {len(sel[sp])} images, sessions covered {len(got)}/{len(allsess)}")
-    print(f"[WP3] pre-label thr {thr}; pack -> {out}/  (see ANNOTATION_GUIDE.md)")
+    print(f"[WP3] pre-label thr {thr}; pack -> {out}/  (see docs/ANNOTATION_GUIDE.md)")
 
 
 if __name__ == "__main__":

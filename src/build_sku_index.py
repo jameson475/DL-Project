@@ -132,7 +132,7 @@ def main():
     index = {r["crop_id"]: r for r in rows}
     json_errs = materialize_json(a.json, root / "sku", index, root) if a.json else []
     if not (root / "sku").is_dir():
-        raise SystemExit(f"no {root / 'sku'}/ folder yet (see SKU_LABELING_GUIDE.md)")
+        raise SystemExit(f"no {root / 'sku'}/ folder yet (see docs/SKU_LABELING_GUIDE.md)")
     skus, bad = read_folders(root / "sku")
     labels, stats, errs = check(skus, index)
     errs += json_errs + [f"no crop_id in file name: {f}" for f in bad]
