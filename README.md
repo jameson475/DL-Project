@@ -83,6 +83,30 @@ python -m src.eval_e2e --model dinov2_s --selection test-exploratory \
 
 Each run writes an E8.json file in its output directory. The live run measures detection, candidate cropping and encoding, and ranking, with shelf images preloaded and query embeddings precomputed.
 
+## End-to-end demo: find a product on a shelf photo
+
+`src/demo.py` runs the whole pipeline on any query image and shelf photo: the YOLOv8n student detects every product, each box is cropped, DINOv2-S encodes the query and the crops, and the crops are ranked by cosine similarity. It saves a picture with the top-1 box in orange and ranks 2–5 in blue, and prints the time of each step. People in the saved picture are blurred.
+
+The YOLOv8n checkpoint is not committed; extract it from the WP5 hand-off archive first:
+
+```bash
+mkdir -p runs/v8n_pseudo/weights
+unzip -j wp56_handoff.zip 'drive_artifacts/runs/v8n_pseudo/weights/best.pt' -d runs/v8n_pseudo/weights/
+```
+
+```bash
+python -m src.demo --query query.jpg --shelf shelf.jpg --out results/demo/demo.jpg
+```
+
+The first run downloads DINOv2-S. On a 4-core CPU one shelf photo takes about 1–2.5 s (detection about 0.1 s, the rest is encoding the crops). Examples in [results/demo/](results/demo/):
+
+| File | Query | Result |
+|---|---|---|
+| `01_fries_original.jpg` | Kadina fries, original flavour | top-1 correct |
+| `02_fries_creamcorn.jpg` | Kadina fries, cream corn flavour, on the same shelf | top-1 correct: the two flavours are told apart |
+| `03_cucumber_kimchi.jpg` | Mommy Boss cucumber kimchi | top-1 correct; radish kimchi of the same brand is close behind at rank 2 |
+| `04_failure_lookalike.jpg` | a cartoon potato-chip bag | failure: a different snack bag with similar colours ranks first |
+
 ## Repository guide
 
 | Location | Contents |
