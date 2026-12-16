@@ -39,7 +39,7 @@ Main outputs: `results/E2.json`, `results/E2_report.md`, `results/E2_speed.json`
 
 AP is computed from low-score rankings (YOLO floor 0.001, teacher floor 0.10 to reproduce WP4); P/R/F1 are computed at val-chosen operating thresholds. These score floors truncate the available rankings and are recorded explicitly. Teacher full-image operating confidence 0.15 comes from the completed WP4 val selection; tiled/pseudo-label confidence stays locked at 0.25. No teacher threshold is chosen on test.
 
-`wp56_handoff.zip` separates `github_upload/` (new code and small results for manual review) from `drive_artifacts/` (weights, test predictions and example photos for team Drive). No script commits, pushes, uploads, changes sharing, or modifies the remote GitHub repository. See `GITHUB_UPLOAD.md` after the run.
+`wp56_handoff.zip` separates `github_upload/` (new code and small results for manual review) from `drive_artifacts/` (weights, test predictions and example photos for team Drive). No script commits, pushes, uploads, changes sharing, or modifies the remote GitHub repository.
 
 ## Validation limits
 
