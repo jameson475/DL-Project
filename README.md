@@ -134,4 +134,4 @@ Each run writes an E8.json file in its output directory. The live run measures d
 | [tests/](tests/) | Unit and protocol checks |
 | [docs/](docs/) | Run guides, annotation instructions, and project notes |
 | [results/](results/) | Experiment records, figures, and qualitative examples |
-| [TRAINING_PLAN.md](docs/project-notes/TRAINING_PLAN.md) and [PROGRESS.md](to_review/PROGRESS.md) | Experimental protocol, scope, and development history |
+| [TRAINING_PLAN.md](docs/project-notes/TRAINING_PLAN.md) | Experimental protocol, scope, and status of each work package |
