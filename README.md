@@ -1,7 +1,7 @@
 # Finding Products on Real Supermarket Shelves
 
 **COMS W4995 · Deep Learning for Computer Vision**  
-Jie Zhang, Zhicheng Jiang, and Yuhan Nian
+Jie Zhang, Zhicheng Jiang, and Yuhan Nian · [GitHub repository](https://github.com/jameson475/DL-Project)
 
 Given a photo of a product and a second photo of a supermarket shelf, can we find the same product on that shelf? We first detect candidate products with Grounding DINO or a YOLOv8n student trained on the teacher’s pseudo-labels. We then encode each candidate crop and rank it by cosine similarity to the query. The output is a ranked list of bounding boxes in the shelf photo.
 
@@ -9,8 +9,8 @@ Given a photo of a product and a second photo of a supermarket shelf, can we fin
 
 ## Demo example
 
-Given a photo of a bag of Kadina fries and a shelf photo, the system
-ranks candidate matches. The orange box marks its first choice.
+Given a photo of a bag of Kadina fries and a shelf photo, the system ranks
+candidate matches. The orange box marks its first choice.
 
 ![The top-ranked Kadina fries match on the shelf](results/demo/01_fries_original.jpg)
 
@@ -29,12 +29,13 @@ A localization hit requires IoU ≥ 0.5 with an annotated instance of the querie
 
 ## Quick start: reproduce the result tables and figures
 
-This is the shortest runnable path through the repository. It uses the committed experiment outputs and requires no shelf dataset, model weights, or GPU. Run from a terminal with Python 3.11:
+Regenerate the report tables and figures from the saved experiment outputs on a CPU. If you downloaded the project ZIP, extract it, open a terminal in the folder containing this README, and start at the virtual-environment step. To start from GitHub, run all of the commands below (macOS or Linux):
 
 ```bash
 git clone https://github.com/jameson475/DL-Project.git
 cd DL-Project
-python3 -m venv .venv
+# Create the virtual environment (Python 3.11)
+python3.11 -m venv .venv
 source .venv/bin/activate    # macOS / Linux
 python -m pip install matplotlib pillow
 python -m src.summarize --no-blur
@@ -42,9 +43,43 @@ python -m src.summarize --no-blur
 
 Open [results/summary.md](results/summary.md) and [results/figures/](results/figures/) to inspect the outputs. The command regenerates these paths in your checkout. The flag skips the optional person-blurring model for local review. To generate montages with person blurring, install the full dependencies below and run `python -m src.summarize`.
 
+## Run the demo on your own images
+
+YOLOv8n proposes product boxes, and DINOv2-S ranks the crops by similarity
+to the query. The output shows the top match in orange and ranks 2–5 in blue.
+The script reports the time for each step and blurs people in the saved image.
+
+Install the dependencies in the [experiment setup](#run-the-experiments-with-the-project-data).
+Then extract the trained YOLOv8n checkpoint from the handoff archive:
+
+```bash
+mkdir -p runs/v8n_pseudo/weights
+unzip -j -n wp56_handoff.zip \
+  'drive_artifacts/runs/v8n_pseudo/weights/best.pt' \
+  -d runs/v8n_pseudo/weights/
+```
+
+Replace `query.jpg` and `shelf.jpg` with the paths to your product crop and
+target shelf photo. The first run downloads DINOv2-S.
+
+```bash
+python -m src.demo --query query.jpg --shelf shelf.jpg \
+  --out results/demo/demo.jpg
+```
+
+On a 4-core CPU, the demo took about 1–2.5 seconds per shelf photo.
+See the [saved demo outputs](results/demo/).
+
+| Example | Result |
+|---|---|
+| [Kadina fries, original](results/demo/01_fries_original.jpg) | Correct at rank 1 |
+| [Kadina fries, cream corn](results/demo/02_fries_creamcorn.jpg) | Correct flavour at rank 1 on the same shelf |
+| [Mommy Boss cucumber kimchi](results/demo/03_cucumber_kimchi.jpg) | Correct at rank 1, with the same brand's radish kimchi at rank 2 |
+| [Cartoon potato-chip bag](results/demo/04_failure_lookalike.jpg) | A different snack bag with similar colours ranked first |
+
 ## Run the experiments with the project data
 
-The raw dataset is shared separately by the project team. To reproduce a full run, obtain the inputs specified in the relevant guide. Install [PyTorch and torchvision](https://pytorch.org/get-started/locally/) for your platform, then run from the repository root:
+The project team distributes the raw shelf photos and prepared labels separately. The saved results can be explored with the quick start above. To reproduce a full run, obtain the inputs specified in the relevant guide. Install [PyTorch and torchvision](https://pytorch.org/get-started/locally/) for your platform, then run from the repository root:
 
 ```bash
 python -m pip install -r requirements.txt -r requirements_wp56.txt
@@ -53,9 +88,9 @@ python -m pytest -q tests
 
 | Stage | Inputs and instructions |
 |---|---|
-| Prepare photos, run the teacher, annotate boxes, and evaluate E1 | Start with the standardized shelf images. Follow sections 1–7 of the [data and teacher run guide](README_RUN.md). |
-| Train the YOLO student and evaluate E2 | Follow the [YOLO training and benchmark guide](README_WP56.md) for the shared inputs, checkpoint, validation-selected confidence threshold, and test predictions. |
-| Prepare the retrieval benchmark | Follow section 8 of the [run guide](README_RUN.md) and the [SKU labeling guide](SKU_LABELING_GUIDE.md), or use the team’s prepared crops and labels. |
+| Prepare photos, run the teacher, annotate boxes, and evaluate E1 | Start with the standardized shelf images. Follow sections 1–7 of the [data and teacher run guide](docs/README_RUN.md). |
+| Train the YOLO student and evaluate E2 | Follow the [YOLO training and benchmark guide](docs/README_WP56.md) for the shared inputs, checkpoint, validation-selected confidence threshold, and test predictions. |
+| Prepare the retrieval benchmark | Follow section 8 of the [run guide](docs/README_RUN.md) and the [SKU labeling guide](docs/SKU_LABELING_GUIDE.md), or use the team’s prepared crops and labels. |
 
 ### E5: compare frozen encoders
 
@@ -79,7 +114,8 @@ python -m src.eval_e2e --model dinov2_s --selection test-exploratory \
   --output-dir results/reproduced/e8_cached
 ```
 
-For live CPU latency, supply the trained YOLO checkpoint and run both detectors:
+For live CPU timing, use the trained checkpoint extracted in
+[Run the demo on your own images](#run-the-demo-on-your-own-images):
 
 ```bash
 python -m src.eval_e2e --model dinov2_s --selection test-exploratory \
@@ -90,35 +126,12 @@ python -m src.eval_e2e --model dinov2_s --selection test-exploratory \
 
 Each run writes an E8.json file in its output directory. The live run measures detection, candidate cropping and encoding, and ranking, with shelf images preloaded and query embeddings precomputed.
 
-## End-to-end demo: find a product on a shelf photo
-
-`src/demo.py` runs the whole pipeline on any query image and shelf photo: the YOLOv8n student detects every product, each box is cropped, DINOv2-S encodes the query and the crops, and the crops are ranked by cosine similarity. It saves a picture with the top-1 box in orange and ranks 2–5 in blue, and prints the time of each step. People in the saved picture are blurred.
-
-The YOLOv8n checkpoint is not committed; extract it from the WP5 hand-off archive first:
-
-```bash
-mkdir -p runs/v8n_pseudo/weights
-unzip -j wp56_handoff.zip 'drive_artifacts/runs/v8n_pseudo/weights/best.pt' -d runs/v8n_pseudo/weights/
-```
-
-```bash
-python -m src.demo --query query.jpg --shelf shelf.jpg --out results/demo/demo.jpg
-```
-
-The first run downloads DINOv2-S. On a 4-core CPU one shelf photo takes about 1–2.5 s (detection about 0.1 s, the rest is encoding the crops). Examples in [results/demo/](results/demo/):
-
-| File | Query | Result |
-|---|---|---|
-| `01_fries_original.jpg` | Kadina fries, original flavour | top-1 correct |
-| `02_fries_creamcorn.jpg` | Kadina fries, cream corn flavour, on the same shelf | top-1 correct: the two flavours are told apart |
-| `03_cucumber_kimchi.jpg` | Mommy Boss cucumber kimchi | top-1 correct; radish kimchi of the same brand is close behind at rank 2 |
-| `04_failure_lookalike.jpg` | a cartoon potato-chip bag | failure: a different snack bag with similar colours ranks first |
-
 ## Repository guide
 
 | Location | Contents |
 |---|---|
 | [src/](src/) and [configs/](configs/) | Pipeline implementation and detector settings |
 | [tests/](tests/) | Unit and protocol checks |
+| [docs/](docs/) | Run guides, annotation instructions, and project notes |
 | [results/](results/) | Experiment records, figures, and qualitative examples |
-| [TRAINING_PLAN.md](TRAINING_PLAN.md) and [PROGRESS.md](PROGRESS.md) | Experimental protocol, scope, and development history |
+| [TRAINING_PLAN.md](docs/project-notes/TRAINING_PLAN.md) and [PROGRESS.md](docs/project-notes/PROGRESS.md) | Experimental protocol, scope, and development history |
