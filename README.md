@@ -7,6 +7,13 @@ Given a photo of a product and a second photo of a supermarket shelf, can we fin
 
 **Start here:** [Results summary](results/summary.md) · [Figures](results/figures/) · [Five localization examples](results/e8_live/e8_demo/)
 
+## Demo example
+
+Given a photo of a bag of Kadina fries and a shelf photo, the system
+ranks candidate matches. The orange box marks its first choice.
+
+![The top-ranked Kadina fries match on the shelf](results/demo/01_fries_original.jpg)
+
 ## What we found
 
 We collected 576 shelf photographs from 10 stores. Detection evaluation uses 28 test photos with 969 human-corrected boxes. Retrieval evaluation uses 35 query–target pairs covering 20 products and seven target photos. Each query comes from a different view of the same shelf.
